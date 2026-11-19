@@ -1,0 +1,37 @@
+---
+// A numbered figure. Images are converted at build time to AVIF (with WebP fallback),
+// in several widths so each screen downloads only what it needs. Width and height are
+// written into the HTML, so the space is reserved and nothing jumps. Figures load lazily,
+// only as the reader scrolls near them. Clicking opens a sharp full-size copy (a plain
+// link, no JavaScript; downloaded only on click). In print they come out grayscale and lighter.
+import { Picture, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  n: number;
+  caption: string;
+  narrow?: boolean; // for tall photos: shown at ~20rem wide instead of the full column
+}
+const { src, alt, n, caption, narrow = false } = Astro.props;
+const full = await getImage({ src, format: 'webp', quality: 82, width: Math.min(src.width, 1600) });
+const widths = (narrow ? [320, 480, 640] : [480, 720, 1000, src.width]).filter((w, i, a) => w <= src.width && a.indexOf(w) === i);
+const sizes = narrow ? '(max-width: 24rem) 100vw, 20rem' : '(max-width: 46rem) 100vw, 44rem';
+---
+<figure class:list={['fig', { narrow }]}>
+  <a class="zoom" href={full.src}>
+    <Picture
+      src={src}
+      alt={alt}
+      formats={['avif', 'webp']}
+      widths={widths}
+      sizes={sizes}
+      quality={60}
+      loading="lazy"
+      decoding="async"
+    />
+    <span class="sr-only"> (open full size)</span>
+  </a>
+  <figcaption><b>Fig. {n}</b> {caption} <span class="hint" aria-hidden="true">Click to enlarge.</span></figcaption>
+</figure>

@@ -1,0 +1,65 @@
+/* Journal entries in the Red Pen design. Builds on site.css (tokens, themes, base). */
+
+.entry-head { padding-block: clamp(2rem, 6vw, 3.5rem) 2rem; border-bottom: 1px solid var(--line); margin-bottom: 2rem; }
+.kicker { font: .85rem/1.5 var(--mono); color: var(--soft); margin-bottom: 1rem; }
+.entry-head h1 { font: 750 clamp(2rem, 6vw, 2.75rem)/1.1 var(--sans); letter-spacing: -.03em; margin: 0 0 1rem; color: var(--ink); }
+.entry-head .value { font-size: clamp(1.6rem, 5vw, 2.25rem); line-height: 1.1; letter-spacing: -.03em; font-weight: 750; margin-bottom: 1rem; }
+.dek { font-size: 1.2rem; line-height: 1.45; color: var(--soft); max-width: 40ch; }
+
+/* Prose */
+.prose { font-size: 1.125rem; line-height: 1.6; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { font: 700 1.5rem/1.25 var(--sans); letter-spacing: -.02em; margin: 2.4em 0 .2em; }
+.prose h3 { font: 700 1.15rem/1.3 var(--sans); margin: 1.8em 0 .2em; }
+.prose p strong { font-weight: 650; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li + li { margin-top: .35em; }
+.prose li::marker { color: var(--soft); }
+.prose a { color: var(--ink); text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.prose blockquote { margin: 1.5em 0; padding: .1em 0 .1em 1em; border-left: 3px solid var(--pen); color: var(--ink); }
+.prose code { font: .85em var(--mono); background: color-mix(in srgb, var(--ink) 7%, transparent); padding: .1em .3em; border-radius: 3px; }
+.prose pre { font: .85rem/1.6 var(--mono); padding: 1rem 1.15rem; border-radius: 4px; border: 1px solid var(--line); overflow-x: auto; }
+.prose pre code { background: none; padding: 0; font-size: inherit; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.prose th, .prose td { text-align: left; padding: .55em .75em .55em 0; border-bottom: 1px solid var(--line); }
+.prose thead th { border-bottom: 2px solid var(--ink); font-weight: 650; }
+.prose td:last-child, .prose th:last-child { text-align: right; padding-right: 0; }
+
+/* Syntax colours follow the theme, including the manual switch */
+.astro-code, .astro-code span { color: var(--shiki-light); background-color: var(--shiki-light-bg); }
+@media (prefers-color-scheme: dark) { .astro-code, .astro-code span { color: var(--shiki-dark); background-color: var(--shiki-dark-bg); } }
+body:has(#t-light:checked) .astro-code, body:has(#t-light:checked) .astro-code span { color: var(--shiki-light); background-color: var(--shiki-light-bg); }
+body:has(#t-dark:checked) .astro-code, body:has(#t-dark:checked) .astro-code span,
+body:has(#t-hc:checked) .astro-code, body:has(#t-hc:checked) .astro-code span { color: var(--shiki-dark); background-color: var(--shiki-dark-bg); }
+
+/* Figures */
+.fig { margin: 2em 0; }
+.fig img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--line); }
+.fig figcaption { margin-top: .6rem; font: .85rem/1.5 var(--mono); color: var(--soft); }
+.fig figcaption b { color: var(--ink); }
+.fig .zoom { display: block; cursor: zoom-in; border-radius: 4px; }
+.fig .zoom:hover img { border-color: var(--pen); }
+.fig .hint { color: var(--soft); opacity: .8; }
+.fig.narrow { max-width: 20rem; }
+
+/* Turn the page */
+.turn { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.turn a { color: var(--ink); padding-block: .5rem; }
+
+@media print {
+  .turn, .bar { display: none !important; }
+  .entry-head { padding: 0 0 .6rem; margin-bottom: .8rem; }
+  .entry-head h1 { font-size: 18pt; font-weight: 400; color: #8a8a8a; }
+  .entry-head .value { font-size: 14pt; font-weight: 400; }
+  .prose { font-size: 10.5pt; line-height: 1.45; }
+  .prose h2 { font-size: 13pt; }
+  .prose a { color: #222; text-decoration: none; }
+  .prose a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .8em; color: #555; word-break: break-all; }
+  .prose blockquote { border-left: 1px solid #aaa; }
+  .prose pre { white-space: pre-wrap; word-break: break-word; border: 1px solid #ccc; break-inside: avoid; }
+  .astro-code, .astro-code span { color: #222 !important; background: none !important; }
+  .prose code { background: none; }
+  .fig { break-inside: avoid; margin: 1em 0; }
+  .fig .hint { display: none; }
+  .fig img { filter: grayscale(1) opacity(.7); max-height: 2.2in; width: auto; max-width: 100%; border-color: #ccc; background: none; }
+}

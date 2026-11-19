@@ -1,0 +1,36 @@
+---
+// Every page of the real site: head, header with navigation and theme picker, main, spec footer.
+import Site from './Site.astro';
+import Options from '../components/Options.astro';
+import Spec from '../components/Spec.astro';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  jsonld?: Record<string, unknown>;
+  current?: 'home' | 'work' | 'writing' | 'about' | 'other';
+  figures?: number;
+  scores?: boolean;
+}
+const { title, description, type, jsonld, current = 'other', figures, scores = true } = Astro.props;
+const nav = [
+  { href: '/work/', label: 'Work', key: 'work' },
+  { href: '/journal/', label: 'Writing', key: 'writing' },
+  { href: '/about/', label: 'About', key: 'about' },
+];
+---
+<Site title={title} description={description} type={type} jsonld={jsonld}>
+  <div class="wrap">
+    <header class="bar">
+      {current !== 'home' && <a href="/" class="home">Jorge Caridad</a>}
+      <nav aria-label="Main">
+        {nav.map((n) => <a href={n.href} aria-current={current === n.key ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+      <Options />
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <Spec figures={figures} scores={scores} />
+  </div>
+</Site>

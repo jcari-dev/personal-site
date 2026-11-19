@@ -1,0 +1,16 @@
+---
+import Shell from '../layouts/Shell.astro';
+---
+<Shell title="Page not found: Jorge Caridad" description="This page doesn't exist. Here's where to go instead." scores={false}>
+  <header class="page-head">
+    <p class="kicker">Error 404</p>
+    <h1>Page <del>found</del> <ins>not found</ins>.</h1>
+    <p class="lede">This page doesn’t exist, or it moved when the site was rebuilt. Here’s where to go instead:</p>
+  </header>
+  <ul class="items" role="list">
+    <li><a href="/">Homepage</a></li>
+    <li><a href="/work/">All projects</a></li>
+    <li><a href="/journal/">Writing</a></li>
+    <li><a href="/about/">About me</a></li>
+  </ul>
+</Shell>

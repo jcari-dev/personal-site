@@ -1,0 +1,14 @@
+# Old Sphinx addresses → new pages (Cloudflare Pages / Netlify format), all permanent (301).
+/index.html                                          /                                          301
+/about%20me/index.html                               /about/                                    301
+/about%20me/                                         /about/                                    301
+/projects/index.html                                 /work/                                     301
+/projects/                                           /work/                                     301
+/blog/index.html                                     /journal/                                  301
+/blog/                                               /journal/                                  301
+/blog/supercharge_django_with_redis.html             /journal/caching-django-with-redis/        301
+/blog/supercharge_windows_search_with_findstr.html   /journal/finding-text-with-findstr/        301
+/contact%20information/index.html                    /about/                                    301
+/contact%20information/                              /about/                                    301
+/genindex.html                                       /                                          301
+/search.html                                         /                                          301

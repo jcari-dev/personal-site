@@ -1,0 +1,82 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { contrastLabel, themes, contrast } from '../lib/palette';
+const pairs = [
+  ['Light', 'body text', themes.light.text.body, themes.light.bg],
+  ['Light', 'secondary text', themes.light.text.secondary, themes.light.bg],
+  ['Dark', 'body text', themes.dark.text.body, themes.dark.bg],
+  ['Dark', 'secondary text', themes.dark.text.secondary, themes.dark.bg],
+  ['High contrast', 'all text', themes.highContrast.text.body, themes.highContrast.bg],
+].map(([t, k, fg, bg]) => ({ t, k, ratio: Math.floor(contrast(fg, bg) * 10) / 10 }));
+---
+<Shell title="How this site is built: Jorge Caridad" description="The full spec sheet of Jorge Caridad's site: accessibility, speed, privacy, print and honesty, with how every number is measured.">
+  <header class="page-head">
+    <p class="kicker">Colophon · Spec sheet</p>
+    <h1>How this site is built</h1>
+    <p class="value">Built <del>fast</del> <ins>properly</ins>.</p>
+    <p class="lede">Speed is only one part of it. A site should also work for everyone, respect privacy, print well and tell the truth. Every number below is measured or enforced by the build.</p>
+  </header>
+
+  <h2>Every page, measured</h2>
+  <p class="note">Generated after every build. Size is what your browser downloads (Brotli-compressed). Carbon is an estimate using the Sustainable Web Design model. Reading grade is Flesch–Kincaid, on prose only, not code.</p>
+  <section class="scroll" tabindex="0" aria-label="Measurements for every page">
+    <table class="t">
+      <caption class="sr-only">Size, estimated carbon and reading grade of every page</caption>
+      <thead><tr><th scope="col">Page</th><th scope="col">Size</th><th scope="col">CO₂ per visit</th><th scope="col">Reading</th></tr></thead>
+      <tbody><tr><td colspan="4">__SPEC_TABLE__</td></tr></tbody>
+    </table>
+  </section>
+
+  <h2>Accessible</h2>
+  <ul class="items" role="list">
+    <li><h3>Screen readers and keyboards</h3><p>Landmarks, headings in order, labelled sections and lists, described figures, a skip link and a visible focus outline everywhere.</p></li>
+    <li><h3>Contrast: ≥ {contrastLabel}</h3><p>Computed from the actual palette, for every theme:</p>
+      <ul class="ratios" role="list">{pairs.map((p) => <li><span>{p.t}, {p.k}</span><b>{p.ratio}:1</b></li>)}</ul>
+    </li>
+    <li><h3>Every reader’s settings</h3><p>Themes follow your device (dark mode, more contrast), pages reflow at 400% zoom, and motion stops if you’ve asked for less.</p></li>
+    <li><h3>What’s not done yet</h3><p>Testing with real screen readers (NVDA, VoiceOver) is planned. <a href="/accessibility/">Accessibility details</a>.</p></li>
+  </ul>
+
+  <h2>Fast</h2>
+  <ul class="items" role="list">
+    <li><h3>One request per page</h3><p>Styling is inlined into each page and text uses your device’s fonts. No JavaScript is needed for anything.</p></li>
+    <li><h3>No blink between pages</h3><p>Hover a link (or start pressing it) and the browser quietly renders that page ahead of time, so clicking switches instantly with a short cross-fade instead of a white flash. Done with the browser’s own Speculation Rules and View Transitions, which are declarations, not scripts, and are skipped when you’re saving data or battery.</p></li>
+    <li><h3>Images that wait their turn</h3><p>Figures are AVIF in several sizes, load only as you scroll near them, and have their space reserved so nothing shifts.</p></li>
+  </ul>
+
+  <h2>Private</h2>
+  <ul class="items" role="list">
+    <li><h3>Nothing watching you</h3><p>No analytics, no cookies, no ads, no third-party scripts or fonts. This site doesn’t track you.</p></li>
+  </ul>
+
+  <h2>Printable</h2>
+  <ul class="items" role="list">
+    <li><h3>Ink-friendly</h3><p>Printing switches to a light, black-and-grey layout with no filled areas, so it needs no colour cartridge and fits on fewer sheets.</p></li>
+  </ul>
+
+  <h2>Honest, and checked by the build</h2>
+  <ul class="items" role="list">
+    <li><h3>Valid HTML: 0 errors</h3><p>Every page is checked with html-validate on every build. Any error fails the build.</p></li>
+    <li><h3>Broken links: 0</h3><p>Every internal link and image is checked on every build. One broken link fails the build.</p></li>
+    <li><h3>Lighthouse: 100 · 100 · 100 · 100</h3><p>Performance, Accessibility, Best Practices and SEO, verified on every page on mobile and desktop before release. The not-found page doesn’t claim scores it can’t have.</p></li>
+    <li><h3>Real numbers in the writing</h3><p>The figures in the <a href="/journal/">journal</a> are screenshots of actual measurements.</p></li>
+  </ul>
+
+  <h2>Under the hood</h2>
+  <p>Static pages built with Astro, served from a CDN. Content in Markdown. Images optimised with Sharp. Checks with html-validate and the Green Web Foundation’s CO₂.js.</p>
+</Shell>
+
+<style>
+  .note { color: var(--soft); max-width: 46ch; margin-bottom: 1rem; }
+  .scroll { overflow-x: auto; }
+  .t { width: 100%; border-collapse: collapse; font: .9rem/1.5 var(--mono); }
+  .t th, .t td { text-align: left; padding: .45rem .75rem .45rem 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .t thead th { border-bottom: 2px solid var(--ink); font-weight: 700; }
+  .t tbody th { font-weight: 400; }
+  .t td { text-align: right; padding-right: 0; padding-left: .75rem; }
+  .t thead th:not(:first-child) { text-align: right; padding-right: 0; padding-left: .75rem; }
+  .t a { text-decoration-thickness: 1px; }
+  .ratios { list-style: none; margin: .5rem 0 0; padding: 0; font: .9rem/1.5 var(--mono); max-width: 26rem; }
+  .ratios li { display: flex; justify-content: space-between; gap: 1rem; padding-block: .2rem; border-bottom: 1px dotted var(--line); color: var(--soft); }
+  .ratios b { color: var(--ink); }
+</style>

@@ -1,0 +1,179 @@
+---
+title: Finding text across files on Windows with findstr
+description: You know exactly what the file says, just not where it is. findstr searches a whole folder tree in seconds, explained through a cat named Milo and his log files.
+date: 2024-10-07
+images: 1
+---
+import Figure from '../../components/Figure.astro';
+import milo from '../../assets/journal/findstr/milo.jpg';
+
+Ever tried to find a file when you know exactly what it says, but not where it is? It can feel like searching for a needle in a haystack. Windows has a command-line tool for exactly this: `findstr`, which searches files and whole directories for specific text patterns, fast.
+
+*How I found it: I had one of those moments where I couldn’t find a file I hadn’t pushed to GitHub yet. I knew exactly what was in it, but tracking it down was tricky. After searching and finding nothing, I turned to Google, stumbled on `findstr`, and it saved the day. It’s remarkably fast.*
+
+## What is findstr?
+
+`findstr` is a command-line utility built into Windows that searches for strings or patterns inside files. Like Linux’s `grep`, it supports regular expressions and can search across many files or entire directories at once. In short: it finds text inside files, using patterns you define.
+
+## Why use it?
+
+- **Easy to use:** one short, to-the-point command.
+- **Fast:** it searches files and directories quickly.
+- **Regular expressions:** for complex patterns, when you need them.
+- **Wildcards:** search many files at once.
+- **Built in:** nothing to install.
+- **Party trick:** help a coworker find their missing file in ten seconds.
+
+Error codes in logs, function calls in code, any text across any files: `findstr` makes it easy.
+
+## The basics
+
+Run it in Command Prompt. The basic syntax:
+
+```text
+findstr [options] "search_string" filename
+```
+
+### Example 1: search one file
+
+Let’s say you want to find the word `ERROR` in this log file:
+
+```text
+[Wed Oct 18 15:35:10 2024] [INFO] Milo the cat initialized. Status: Cute.
+[Wed Oct 18 15:36:22 2024] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
+[Wed Oct 18 15:38:03 2024] [WARNING] Milo detected staring at empty treat jar. User interaction needed.
+[Wed Oct 18 15:40:55 2024] [ERROR] Failed to locate toy mouse. Milo is bored.
+[Wed Oct 18 15:42:18 2024] [INFO] Attempting to engage Milo with laser pointer.
+[Wed Oct 18 15:42:42 2024] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
+[Wed Oct 18 15:43:59 2024] [CRITICAL] Milo demand for cuddles exceeded limit. Immediate attention required.
+[Wed Oct 18 15:44:30 2024] [INFO] Milo received cuddle. Status: Purring.
+```
+
+Yes, I have a cat named Milo, and he’s wonderful.
+
+<Figure
+  n={1}
+  src={milo}
+  narrow
+  alt="Milo, a black-and-white cat, standing on his hind legs with both white front paws on a window screen, watching a small bug outside. A red-brick building is across the street."
+  caption="Milo, the subject of the logs, on bug patrol."
+/>
+
+To find every `ERROR` in `milo0001.log`:
+
+```bash
+findstr "ERROR" milo0001.log
+```
+
+which prints every line containing the word:
+
+```text
+[Wed Oct 18 15:36:22 2024] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
+[Wed Oct 18 15:40:55 2024] [ERROR] Failed to locate toy mouse. Milo is bored.
+[Wed Oct 18 15:42:42 2024] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
+```
+
+Useful, but it gets much better with the `/N` flag, which adds line numbers:
+
+```bash
+findstr /N "ERROR" milo0001.log
+```
+
+```text
+2:[Wed Oct 18 15:36:22 2024] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
+4:[Wed Oct 18 15:40:55 2024] [ERROR] Failed to locate toy mouse. Milo is bored.
+6:[Wed Oct 18 15:42:42 2024] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
+```
+
+### The flags you’ll use most
+
+- **`/R`** treats the search as a **regular expression**.
+- **`/N`** shows **line numbers**.
+- **`/I`** makes the search **case-insensitive** (matches `ERROR`, `Error`, `error`).
+- **`/S`** searches **subdirectories** too.
+
+### Example 2: search many files at once
+
+Say Milo’s life is so eventful that there are thousands of logs: `milo0001.log`, `milo0002.log`, and so on. Searching them one by one is out of the question. Use a wildcard:
+
+```bash
+findstr "ERROR" milo*.log
+```
+
+```text
+milo0001.log:[Wed Oct 18 15:36:22 2024] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
+milo0001.log:[Wed Oct 18 15:40:55 2024] [ERROR] Failed to locate toy mouse. Milo is bored.
+milo0001.log:[Wed Oct 18 15:42:42 2024] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
+milo0002.log:[Thu Oct 19 09:12:01 2024] [ERROR] Cuddle request denied. User is busy working.
+```
+
+Each match now shows which file it came from: errors in `milo0001` and in `milo0002`.
+
+### Example 3: search every folder underneath
+
+Now the logs are scattered across subfolders (Milo is a sophisticated cat). From the main `logs` folder, add `/S` to search recursively:
+
+```bash
+findstr /S "ERROR" milo*.log
+```
+
+```text
+logs/milo2024/milo0001.log:[Wed Oct 18 15:36:22 2024] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
+logs/milo2024/milo0002.log:[Thu Oct 19 09:12:01 2024] [ERROR] Cuddle request denied. User is busy working.
+```
+
+*This is the command that found my missing file, except I searched `*.py` instead of `*.log`, because I was looking for a Python file.*
+
+## Going further
+
+### Regular expressions
+
+Sometimes plain text isn’t enough. To find `[CRITICAL]` lines that mention cuddles, from inside `logs/milo2024/`:
+
+```bash
+findstr /R /N "\[CRITICAL\].*cuddle" milo*.log
+```
+
+- `\[CRITICAL\]` matches the literal text `[CRITICAL]`. The brackets are escaped because they mean something special in regex.
+- `.*` matches anything in between.
+- `cuddle` is the word that must come after.
+
+```text
+milo0001.log:7:[Wed Oct 18 15:43:59 2024] [CRITICAL] Milo demand for cuddles exceeded limit. Immediate attention required.
+```
+
+You get the file, the line number and the line itself.
+
+### Whole lines only
+
+By default, `findstr` matches *partial* text, so `ERROR` also matches `TERROR` and `ERRORS`. The `/X` flag only prints lines that match the search string exactly, as the entire line:
+
+```bash
+findstr /X "ERROR" milo*.log
+```
+
+### The opposite: lines that don’t match
+
+`/V` inverts the search, printing every line that does *not* contain the string. Good for checking when Milo wasn’t causing trouble, if ever:
+
+```bash
+findstr /V "ERROR" milo0001.log
+```
+
+### Several words at once
+
+List multiple words separated by spaces to match any of them:
+
+```bash
+findstr "ERROR WARNING" milo*.log
+```
+
+This finds every time things went wrong *and* every time they were about to.
+
+## Conclusion
+
+`findstr` turns “where is that file?” into a ten-second job. From simple searches to regular expressions and recursive folder searches, it’s a tool worth having in muscle memory, whether you’re hunting through Milo’s adventures or real system logs.
+
+## Further reading
+
+- [findstr in the Microsoft documentation](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/findstr)

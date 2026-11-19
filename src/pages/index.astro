@@ -1,0 +1,66 @@
+---
+// Homepage: name, role, one headline result, proof points, contact, work, writing, about.
+import Shell from '../layouts/Shell.astro';
+import { links, archive } from '../data/site';
+import { entries } from '../lib/book';
+
+const projects = [
+  { name: 'Chess Online', problem: 'Playing chess with friends live, in the browser.', result: 'Real-time multiplayer, plus an AI opponent.', tags: 'Real-time · AI' },
+  { name: 'PyWorldAtlas', problem: 'Getting detailed country data in Python.', result: 'A package with full country profiles on a compact SQLite database.', tags: 'Python · SQLite' },
+  { name: 'Easy Custom Autofill', problem: 'Typing the same form fields over and over.', result: 'A Chrome extension that fills them fast and safely.', tags: 'Chrome · JavaScript' },
+];
+const posts = (await entries()).reverse();
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Jorge Caridad', jobTitle: 'Software Engineer',
+  url: 'https://www.jorges-tech-journal.dev/', homeLocation: { '@type': 'Place', name: 'Lowell, Massachusetts' },
+  knowsLanguage: ['en', 'es'], sameAs: [links.github, links.linkedin],
+};
+---
+<Shell
+  title="Jorge Caridad: Software Engineer"
+  description="Jorge Caridad is a software engineer in Lowell, Massachusetts, who builds fast, simple web apps in Python and TypeScript, from the database to the browser."
+  current="home"
+  jsonld={person}
+>
+  <section class="hero" aria-labelledby="name">
+    <h1 id="name">Jorge Caridad</h1>
+    <p class="role">Software engineer · <b>Python</b> &amp; <b>TypeScript</b>, full stack · Lowell, MA</p>
+    <p class="value">I make <del>29-second</del> <ins>0.13-second</ins> APIs.<span class="sr-only"> One endpoint went from 29 seconds to 0.13 seconds.</span></p>
+    <ul class="proof" role="list" aria-label="Proof points">
+      <li><b>220×</b> faster API, <a href="/journal/caching-django-with-redis/">documented</a></li>
+      <li><b>{archive.length}</b> projects shipped</li>
+      <li><b>EN · ES</b> bilingual</li>
+    </ul>
+    <p class="cta"><a class="primary" href={links.linkedin}>Contact me</a><a href={links.github}>GitHub</a></p>
+    <p class="a11y">Built for everyone: <a href="/accessibility/">screen readers, keyboard, high contrast, dark mode and print</a>.</p>
+  </section>
+
+  <section aria-labelledby="work-h">
+    <h2 id="work-h">Selected work</h2>
+    <ul class="items" role="list">
+      {projects.map((p) => (
+        <li>
+          <h3>{p.name}</h3>
+          <p><b>Problem:</b> {p.problem} <b>Built:</b> {p.result}</p>
+          <p class="meta">{p.tags}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="more"><a href="/work/">All {archive.length} projects</a></p>
+  </section>
+
+  <section aria-labelledby="writing-h">
+    <h2 id="writing-h">Writing</h2>
+    <ul class="items" role="list">
+      {posts.map((p) => (
+        <li><a href={`/journal/${p.id}/`}>{p.data.title}</a> <span class="meta">{fmt(p.data.date)}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="about-h">
+    <h2 id="about-h">About</h2>
+    <p>I grew up in the Dominican Republic, two blocks from the beach. One day I want to open a school there that teaches kids English and code. <a href="/about/">More about me</a></p>
+  </section>
+</Shell>

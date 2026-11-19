@@ -1,0 +1,228 @@
+---
+title: Caching a Django REST API with Redis
+description: Redis cut a slow endpoint from 29 seconds to 132 milliseconds. Then a better algorithm made the cache almost unnecessary.
+date: 2024-09-14
+strike: { from: "29.17 s", to: "0.13 s" }
+images: 5
+---
+import Figure from '../../components/Figure.astro';
+import f1 from '../../assets/journal/redis/f1.png';
+import f2 from '../../assets/journal/redis/f2.png';
+import f3 from '../../assets/journal/redis/f3.png';
+import f4 from '../../assets/journal/redis/f4.png';
+import f5 from '../../assets/journal/redis/f5.png';
+
+Imagine boosting the performance of your Django app’s REST APIs to near-instant responses. That’s what Redis can do. By caching the results of resource-heavy computations and database queries, Redis lets you serve data almost immediately, with no more waiting for repeated API calls to crunch the same numbers.
+
+When your application is under pressure from high traffic or complex operations, Redis stores frequently used data in memory. That takes load off your database and server and keeps responses fast, even at peak times. Whether you’re caching API results, holding user sessions or speeding up analytics, it’s a dependable tool for a snappy, scalable application.
+
+## What is Redis?
+
+The official description: “an in-memory key–value database, cache, and message broker, with optional durability.” Sounds fancy, but what does it actually mean?
+
+Put simply, Redis is a very fast place to store and read data without waiting on a traditional database. Think of it as a notebook where you jot down the things you need often, like cached results or session data, and when you need them again, they’re right there.
+
+## Why Redis?
+
+Because it’s easy to install and takes very little code to integrate with Python and Django: a few commands, a few lines in `settings.py`, and you’re set. It’s not just fast, it’s simple, and knowing how to use it well is a skill that carries across almost any backend.
+
+## Installing Redis
+
+For full details, see the official [Redis installation guide](https://redis.io/docs/latest/operate/oss_and_stack/install/install-redis/). This walkthrough uses Ubuntu; if you want the same setup on every platform, running Redis in Docker is a good alternative.
+
+**1. Add the Redis repository**
+
+```bash
+sudo apt-get install lsb-release curl gpg
+curl -fsSL https://packages.redis.io/gpg | sudo gpg --dearmor -o /usr/share/keyrings/redis-archive-keyring.gpg
+sudo chmod 644 /usr/share/keyrings/redis-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/redis.list
+```
+
+**2. Update package lists and install**
+
+```bash
+sudo apt-get update
+sudo apt-get install redis
+```
+
+**3. Start Redis now and on every boot**
+
+Redis starts automatically after installation, but to make sure it also starts at boot:
+
+```bash
+sudo systemctl enable redis-server
+sudo systemctl start redis-server
+```
+
+**4. Check that it’s running**
+
+```bash
+redis-cli
+127.0.0.1:6379> ping
+PONG
+```
+
+## Adding Redis to an existing Django REST API
+
+**1. Install `django-redis`**
+
+```bash
+pip install django-redis
+```
+
+**2. Point Django’s cache at Redis**
+
+```python
+# settings.py
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': 'redis://127.0.0.1:6379/1',
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+        }
+    }
+}
+```
+
+This tells Django to use the Redis server running locally as its cache backend.
+
+> **Redis must be running before you start Django.** Otherwise every cache call fails with `ConnectionError: Error 111 connecting to 127.0.0.1:6379. Connection refused.` Check with `sudo systemctl status redis`.
+
+### A deliberately slow endpoint
+
+Here’s a simple view that returns the *n*th Fibonacci number:
+
+```python
+from django.http import JsonResponse
+from .utils import fibonacci
+
+def get_fibonacci(request, n):
+    fib_number = fibonacci(int(n))
+    return JsonResponse({"fibonacci": fib_number})
+```
+
+And the utility function, written recursively:
+
+```python
+def fibonacci(n):
+    if n < 2:
+        return n
+    else:
+        return fibonacci(n - 1) + fibonacci(n - 2)
+```
+
+Run the server (I’m using port 8001) and ask for a fairly large number:
+
+```text
+http://127.0.0.1:8001/api/fibonacci/number/40/
+```
+
+<Figure
+  n={1}
+  src={f1}
+  alt="Browser DevTools Network panel. The request to /api/fibonacci/number/40/ returns 102334155, and its Time column reads 29.17 s, underlined in red."
+  caption="No cache, recursive algorithm: 29.17 seconds for one request."
+/>
+
+The server took about **29.17 seconds** to respond, and it will take that long every single time someone asks for the same number.
+
+### The same view, with a cache
+
+```python
+from django.http import JsonResponse
+from django.core.cache import cache
+from .utils import fibonacci
+
+def get_fibonacci(request, n):
+    cache_key = f"fibonacci_{n}"
+    fib_number = cache.get(cache_key)
+
+    if fib_number is None:
+        # Compute the Fibonacci number if it isn't cached yet
+        fib_number = fibonacci(int(n))
+        # Keep it in Redis for one day (86,400 seconds)
+        cache.set(cache_key, fib_number, timeout=86400)
+
+    return JsonResponse({"fibonacci": fib_number})
+```
+
+What changed:
+
+1. **`cache.get(cache_key)`** checks whether the result for `n` is already in Redis. If it is, it’s returned immediately.
+2. **`fibonacci()`** only runs when the value isn’t cached.
+3. **`cache.set(cache_key, fib_number, timeout=86400)`** stores the result under a key like `fibonacci_40` for one day. After that it expires and will be computed again on the next request.
+
+<Figure
+  n={2}
+  src={f2}
+  alt="DevTools Network panel for the same request after adding Redis. The Time column reads 29.08 s, underlined in red."
+  caption="First request with Redis: 29.08 seconds. Nothing was cached yet."
+/>
+
+The first request after the change was only about 0.09 seconds faster. That’s expected: the value had never been computed, so there was nothing in the cache yet. The second request is where it pays off:
+
+<Figure
+  n={3}
+  src={f3}
+  alt="DevTools Network panel for the second request with Redis. The Time column reads 132 ms, underlined in red."
+  caption="Second request with Redis: 132 milliseconds, served from the cache."
+/>
+
+| Run | Code | Time |
+| --- | --- | ---: |
+| First request | Recursive, no cache | 29.17 s |
+| First request | Recursive, Redis | 29.08 s |
+| Second request | Recursive, Redis | 0.132 s |
+
+That’s **over 220 times faster**. Once a result is cached, every user asking for the same number gets it instantly, the server stops repeating the same work, and the API can handle far more traffic. Large companies lean on exactly this kind of caching to cut response times and infrastructure costs.
+
+## Not for every case
+
+Redis is great, but it shouldn’t be the first thing you reach for when something is slow. The first request still took 29 seconds. Before caching, find out *why* it’s slow.
+
+Here, the culprit is the recursive Fibonacci function: it recomputes the same values over and over, so its cost grows exponentially. An iterative version runs in linear time, `O(n)`:
+
+```python
+def fibonacci(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+```
+
+With the better algorithm, the numbers change completely:
+
+<Figure
+  n={4}
+  src={f4}
+  alt="DevTools Network panel for the first request using the iterative algorithm with Redis. The Time column reads 219 ms, underlined in red."
+  caption="Iterative algorithm, first request: 219 milliseconds, without any help from the cache."
+/>
+
+<Figure
+  n={5}
+  src={f5}
+  alt="DevTools Network panel for the second request using the iterative algorithm with Redis. The Time column reads 108 ms, underlined in red."
+  caption="Iterative algorithm plus Redis, second request: 108 milliseconds."
+/>
+
+| Run | Code | Time |
+| --- | --- | ---: |
+| First request | Iterative, Redis | 0.219 s |
+| Second request | Iterative, Redis | 0.108 s |
+
+The *uncached* request is now almost as fast as the cached one was before. Fixing the real problem did most of the work; Redis then trims what’s left. Use it to complement efficient code, not to cover up slow code.
+
+## Conclusion
+
+Redis is worth having in your toolkit. Combined with well-written code, it can make an application dramatically faster and more scalable. Fix the bottleneck first, then cache what’s still expensive.
+
+## Further reading
+
+- [django-redis on GitHub](https://github.com/jazzband/django-redis), the package that connects the two
+- [django-redis on PyPI](https://pypi.org/project/django-redis/)
+- [Django’s caching framework](https://docs.djangoproject.com/en/stable/topics/cache/)
+- [Redis documentation](https://redis.io/documentation)

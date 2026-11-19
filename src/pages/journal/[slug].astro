@@ -1,0 +1,36 @@
+---
+import { render } from 'astro:content';
+import Shell from '../../layouts/Shell.astro';
+import '../../styles/post.css';
+import { entries, longDate, readingTime, roman } from '../../lib/book';
+
+export async function getStaticPaths() {
+  const all = await entries();
+  return all.map((post, i) => ({ params: { slug: post.id }, props: { post, prev: all[i - 1], next: all[i + 1] } }));
+}
+
+const { post, prev, next } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, strike, images } = post.data;
+const iso = date.toISOString().slice(0, 10);
+const article = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: title, description, datePublished: iso,
+  author: { '@type': 'Person', name: 'Jorge Caridad', url: 'https://www.jorges-tech-journal.dev/' },
+};
+---
+<Shell title={`${title}: Jorge Caridad`} description={description} type="article" jsonld={article} current="writing" figures={images}>
+  <article aria-labelledby="title">
+    <header class="entry-head">
+      <p class="kicker">Journal · Entry {roman(post.n)} · <time datetime={iso}>{longDate(date)}</time> · {readingTime(post.body)} min read</p>
+      <h1 id="title">{title}</h1>
+      {strike && <p class="value"><del>{strike.from}</del> → <ins>{strike.to}</ins><span class="sr-only"> (from {strike.from} to {strike.to})</span></p>}
+      <p class="dek">{description}</p>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+
+  <nav class="turn" aria-label="More entries">
+    {prev ? <a href={`/journal/${prev.id}/`} rel="prev">← {prev.data.title}</a> : <a href="/journal/">All entries</a>}
+    {next ? <a href={`/journal/${next.id}/`} rel="next">{next.data.title} →</a> : <a href="/journal/">All entries</a>}
+  </nav>
+</Shell>

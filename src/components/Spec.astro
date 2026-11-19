@@ -1,0 +1,32 @@
+---
+// The spec-sheet footer. Every value is either measured or enforced by the build:
+//   size, CO₂          → measured per page after build (scripts/stamp-sizes.mjs)
+//   valid HTML         → build fails on any error (scripts/verify.mjs)
+//   text contrast      → computed from the palette (src/lib/palette.ts)
+//   Lighthouse scores  → verified on every page, mobile and desktop, before release
+// Pages where a score can't honestly apply (e.g. the 404) pass scores={false}.
+import { links } from '../data/site';
+import { contrastLabel } from '../lib/palette';
+interface Props { figures?: number; scores?: boolean }
+const { figures, scores = true } = Astro.props;
+---
+<footer class="spec" aria-labelledby="spec-h">
+  <h2 id="spec-h" class="sr-only">About this page</h2>
+  <dl>
+    <div><dt>This page</dt><dd>__PAGE_SIZE__</dd></div>
+    {figures ? <div><dt>Figures</dt><dd>{figures} · AVIF, on scroll</dd></div> : null}
+    {scores && <div><dt>Lighthouse</dt><dd><span aria-hidden="true">100 · 100 · 100 · 100</span><span class="sr-only">Performance 100, Accessibility 100, Best practices 100, SEO 100</span></dd></div>}
+    <div><dt>Valid HTML</dt><dd>0 errors</dd></div>
+    <div><dt>Text contrast</dt><dd>≥ {contrastLabel}</dd></div>
+    <div><dt>Carbon per visit</dt><dd>__PAGE_CO2__ CO₂</dd></div>
+    <div><dt>JavaScript</dt><dd>0 KB</dd></div>
+    <div><dt>Trackers</dt><dd>0</dd></div>
+  </dl>
+  <p class="spec-note">{scores ? 'Lighthouse: performance · accessibility · best practices · SEO, on mobile and desktop.' : 'No scores here: this page only exists to point you somewhere better.'} <a href="/colophon/">Full spec sheet</a></p>
+  <p class="spec-foot">
+    <a href="/accessibility/">Accessibility</a>
+    <a href="/rss.xml">RSS</a>
+    <a href={links.github}>GitHub</a>
+    <span>Updated Nov 2026</span>
+  </p>
+</footer>

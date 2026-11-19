@@ -1,0 +1,25 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { archive, links } from '../data/site';
+const featured = archive.filter((p) => p.status === 'Featured');
+const rest = archive.filter((p) => p.status !== 'Featured');
+const meta = (p: (typeof archive)[number]) => [p.kind, p.stack !== '—' ? p.stack : null].filter(Boolean).join(' · ');
+---
+<Shell title="Work: Jorge Caridad" description={`All ${archive.length} projects by Jorge Caridad: web apps, a Python package, a browser extension, bots and data work.`} current="work">
+  <header class="page-head">
+    <p class="kicker">Work</p>
+    <h1>{archive.length} things I’ve built</h1>
+    <p class="lede">The three I’m proudest of first, then everything else, from bootcamp bots to data experiments.</p>
+  </header>
+
+  <h2>Featured</h2>
+  <ul class="items" role="list">
+    {featured.map((p) => <li><h3>{p.name}</h3><p>{p.blurb}</p><p class="meta">{meta(p)}</p></li>)}
+  </ul>
+
+  <h2>Everything else</h2>
+  <ul class="items" role="list">
+    {rest.map((p) => <li><h3>{p.name}</h3><p>{p.blurb}</p><p class="meta">{meta(p)}</p></li>)}
+  </ul>
+  <p class="more">Code for most of these lives on <a href={links.github}>GitHub</a>.</p>
+</Shell>

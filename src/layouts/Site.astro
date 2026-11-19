@@ -1,0 +1,64 @@
+---
+// Page shell for the real site: per-page title, description, canonical, share tags,
+// RSS link and structured data. No scripts are executed (JSON-LD is data, not code).
+interface Props {
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  jsonld?: Record<string, unknown>;
+}
+const { title, description, type = 'website', jsonld } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// No-blink navigation: prerender a same-site page when the visitor hovers its link
+// (or starts pressing it on touch). Declarative JSON, not a script; browsers skip it
+// when the visitor is saving data or battery, and older browsers simply ignore it.
+const speculation = {
+  prerender: [{
+    where: { and: [
+      { href_matches: '/*' },
+      { not: { href_matches: '/_astro/*' } },
+      { not: { href_matches: '/rss.xml' } },
+      { not: { href_matches: '/styles/*' } },
+    ] },
+    eagerness: 'moderate',
+  }],
+};
+---
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="data:," />
+    <link rel="alternate" type="application/rss+xml" title="Jorge Caridad: Journal" href="/rss.xml" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Jorge Caridad" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+    <script type="speculationrules" set:html={JSON.stringify(speculation)} />
+    <meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  @view-transition { navigation: auto; }
+  .skip { position: absolute; left: 1rem; top: 1rem; z-index: 10; background: #000; color: #fff; padding: .75rem 1rem; transform: translateY(-250%); }
+  .skip:focus { transform: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  main:focus { outline: none; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } @view-transition { navigation: none; } }
+</style>

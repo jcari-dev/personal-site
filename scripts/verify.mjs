@@ -48,6 +48,12 @@ for await (const file of htmlFiles(DIST)) {
     console.error(`  invalid HTML  ${name}:${m.line}:${m.column}  ${m.ruleId}: ${m.message}`);
   }
 
+  // A build marker the stamp script failed to replace would show up as raw text on the page.
+  for (const [marker] of html.matchAll(/__[A-Z][A-Z0-9_]*__/g)) {
+    htmlErrors++;
+    console.error(`  unstamped     ${name}  ${marker}`);
+  }
+
   for (const [, url] of html.matchAll(/\s(?:href|src|srcset)="(\/[^"\s,]*)/g)) {
     if (url.startsWith('//')) continue;
     links++;

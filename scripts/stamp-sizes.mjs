@@ -9,7 +9,9 @@ import { join, relative, sep } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { co2 } from '@tgwf/co2';
 
-const MARK_ROW = /<tr><td colspan="?4"?>__SPEC_TABLE__<\/td><\/tr>/;
+// Astro adds a scoping attribute (data-astro-cid-…) to elements in pages with scoped styles.
+// Capture it so the injected rows carry it too and pick up the colophon's table styles.
+const MARK_ROW = /<tr((?:\s+data-astro-cid-[\w-]+)*)><td colspan="?4"?(?:\s+data-astro-cid-[\w-]+)*>__SPEC_TABLE__<\/td><\/tr>/;
 const DIST = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const swd = new co2({ model: 'swd', version: 4 });
 const brotli = (s) => brotliCompressSync(Buffer.from(s), { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length;
@@ -66,8 +68,11 @@ for await (const file of htmlFiles(DIST)) {
 if (colophon) {
   const grade = readingGrade(colophon.html);
   // Include the colophon itself, sized after the table is written.
+  const m = colophon.html.match(MARK_ROW);
+  if (!m) throw new Error('stamp-sizes: __SPEC_TABLE__ marker row not found in the colophon');
+  const c = m[1]; // scoping attribute(s), e.g. " data-astro-cid-ijudnm3j"
   const tableFor = (list) => list.sort((a, b) => a.name.localeCompare(b.name)).map((r) =>
-    `<tr><th scope="row"><a href="${r.name.replace(/404\.html$/, '404.html')}">${r.name}</a></th><td>${kb(r.size)}</td><td>${grams(r.size)}</td><td>${r.grade}</td></tr>`).join('');
+    `<tr${c}><th${c} scope="row"><a${c} href="${r.name}">${r.name}</a></th><td${c}>${kb(r.size)}</td><td${c}>${grams(r.size)}</td><td${c}>${r.grade}</td></tr>`).join('');
   let html = colophon.html.replace(MARK_ROW, tableFor([...rows, { name: colophon.name, size: brotli(colophon.html), grade }]));
   for (let i = 0; i < 2; i++) {
     const self = { name: colophon.name, size: brotli(stamp(html, grade)), grade };

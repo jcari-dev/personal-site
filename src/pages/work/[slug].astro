@@ -1,0 +1,80 @@
+---
+// A featured project's own page. Content lives in src/data/projects.ts; kind and status come from
+// the same project in `featured` (site.ts), so the two can't disagree.
+import { Code } from 'astro:components';
+import Shell from '../../layouts/Shell.astro';
+import Figure from '../../components/Figure.astro';
+import Anchor from '../../components/Anchor.astro';
+import '../../styles/post.css';
+import { featured, links } from '../../data/site';
+import { projectPages, type ProjectPage } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projectPages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+const { page } = Astro.props as { page: ProjectPage };
+const p = featured.find((f) => f.name === page.name);
+if (!p) throw new Error(`projects.ts: no featured project is named "${page.name}"`);
+const ask = page.ask && `mailto:${links.email}?subject=${encodeURIComponent(page.ask)}`;
+const [first, ...more] = page.pics;
+let n = 1;
+---
+<Shell title={`${page.name}: Jorge Caridad`} description={page.lede} current="work" figures={page.pics.length}>
+  <header class="page-head">
+    <p class="kicker">Work · {p.kind} · {p.status}</p>
+    <h1>{page.name}</h1>
+    <p class="lede">{page.lede}</p>
+  </header>
+
+  <Figure {...first} n={1} />
+
+  <ul class="glance" role="list" aria-label="At a glance">
+    {page.glance.map((g) => <li>{g}</li>)}
+  </ul>
+
+  {page.steps && (
+    <>
+      <h2 id="how">{page.steps.title} <Anchor id="how" /></h2>
+      <ol class="steps">{page.steps.items.map((s) => <li>{s}</li>)}</ol>
+    </>
+  )}
+
+  {more.map((f) => <Figure {...f} n={++n} />)}
+
+  {page.code && (
+    <>
+      <h2 id="code">{page.code.title} <Anchor id="code" /></h2>
+      <div class="prose">
+        <Code code={page.code.text} lang={page.code.lang} themes={{ light: 'github-light-default', dark: 'github-dark-default' }} defaultColor={false} />
+      </div>
+      {page.code.caption && <p class="meta">{page.code.caption}</p>}
+    </>
+  )}
+
+  <h2 id="decisions">Decisions <Anchor id="decisions" /></h2>
+  <ul class="items" role="list">
+    {page.decisions.map((d) => <li><h3>{d.title}</h3><p>{d.text}</p></li>)}
+  </ul>
+
+  {ask ? (
+    <>
+      <p class="cta"><a class="primary" href={ask}>Ask me about {page.name}</a></p>
+      <p class="meta">The code is private for now.</p>
+    </>
+  ) : (
+    <p class="cta">{page.links.map((l, i) => <a class:list={{ primary: i === 0 }} href={l.href}>{l.label}</a>)}</p>
+  )}
+
+  <p class="more"><a href="/work/">All projects, year by year</a></p>
+</Shell>
+
+<style>
+  .glance { margin: 1.25rem 0 0; padding-left: 1.2rem; }
+  .glance li + li { margin-top: .35rem; }
+  .glance li::marker { color: var(--soft); }
+  .steps { padding-left: 1.3rem; margin: 0; }
+  .steps li + li { margin-top: .5rem; }
+  .steps li::marker { color: var(--soft); font-family: var(--mono); }
+  .cta { margin-top: 2rem; }
+  .meta { margin-top: .4rem; }
+</style>

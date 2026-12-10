@@ -1,9 +1,7 @@
 ---
-// Theme (and optional typeface) picker with no JavaScript: radio buttons inside a native
+// Theme picker with no JavaScript: radio buttons inside a native
 // <details>. Pages read the state with body:has(#t-dark:checked) etc. Hidden when printing.
 // Not a <form>: nothing is submitted. Radios with the same name form a group on their own.
-interface Props { types?: { id: string; label: string }[] }
-const { types } = Astro.props;
 const themes = [['t-auto', 'Auto'], ['t-light', 'Light'], ['t-dark', 'Dark'], ['t-hc', 'High contrast']];
 ---
 <details class="opts">
@@ -12,9 +10,6 @@ const themes = [['t-auto', 'Auto'], ['t-light', 'Light'], ['t-dark', 'Dark'], ['
     <fieldset><legend>Theme</legend>
       {themes.map(([id, label], i) => <span class="opt"><input type="radio" name="theme" id={id} checked={i === 0} /><label for={id}>{label}</label></span>)}
     </fieldset>
-    {types && <fieldset><legend>Type</legend>
-      {types.map((t, i) => <span class="opt"><input type="radio" name="type" id={t.id} checked={i === 0} /><label for={t.id}>{t.label}</label></span>)}
-    </fieldset>}
   </div>
 </details>
 

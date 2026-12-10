@@ -1,6 +1,6 @@
 ---
 title: Finding text across files on Windows with findstr
-description: You know exactly what the file says, just not where it is. findstr searches a whole folder tree in seconds, explained through a cat named Milo and his log files.
+description: "You know what the file says, just not where it is. findstr searches a whole folder tree in seconds, explained through a cat named Milo and his log files."
 date: 2024-10-07
 images: 1
 ---
@@ -39,14 +39,14 @@ findstr [options] "search_string" filename
 Let’s say you want to find the word `ERROR` in this log file:
 
 ```text
-[Wed Oct 18 15:35:10 2024] [INFO] Milo the cat initialized. Status: Cute.
-[Wed Oct 18 15:36:22 2024] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
-[Wed Oct 18 15:38:03 2024] [WARNING] Milo detected staring at empty treat jar. User interaction needed.
-[Wed Oct 18 15:40:55 2024] [ERROR] Failed to locate toy mouse. Milo is bored.
-[Wed Oct 18 15:42:18 2024] [INFO] Attempting to engage Milo with laser pointer.
-[Wed Oct 18 15:42:42 2024] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
-[Wed Oct 18 15:43:59 2024] [CRITICAL] Milo demand for cuddles exceeded limit. Immediate attention required.
-[Wed Oct 18 15:44:30 2024] [INFO] Milo received cuddle. Status: Purring.
+[Wed Oct 18 15:35:10 2023] [INFO] Milo the cat initialized. Status: Cute.
+[Wed Oct 18 15:36:22 2023] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
+[Wed Oct 18 15:38:03 2023] [WARNING] Milo detected staring at empty treat jar. User interaction needed.
+[Wed Oct 18 15:40:55 2023] [ERROR] Failed to locate toy mouse. Milo is bored.
+[Wed Oct 18 15:42:18 2023] [INFO] Attempting to engage Milo with laser pointer.
+[Wed Oct 18 15:42:42 2023] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
+[Wed Oct 18 15:43:59 2023] [CRITICAL] Milo demand for cuddles exceeded limit. Immediate attention required.
+[Wed Oct 18 15:44:30 2023] [INFO] Milo received cuddle. Status: Purring.
 ```
 
 Yes, I have a cat named Milo, and he’s wonderful.
@@ -68,9 +68,9 @@ findstr "ERROR" milo0001.log
 which prints every line containing the word:
 
 ```text
-[Wed Oct 18 15:36:22 2024] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
-[Wed Oct 18 15:40:55 2024] [ERROR] Failed to locate toy mouse. Milo is bored.
-[Wed Oct 18 15:42:42 2024] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
+[Wed Oct 18 15:36:22 2023] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
+[Wed Oct 18 15:40:55 2023] [ERROR] Failed to locate toy mouse. Milo is bored.
+[Wed Oct 18 15:42:42 2023] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
 ```
 
 Useful, but it gets much better with the `/N` flag, which adds line numbers:
@@ -80,9 +80,9 @@ findstr /N "ERROR" milo0001.log
 ```
 
 ```text
-2:[Wed Oct 18 15:36:22 2024] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
-4:[Wed Oct 18 15:40:55 2024] [ERROR] Failed to locate toy mouse. Milo is bored.
-6:[Wed Oct 18 15:42:42 2024] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
+2:[Wed Oct 18 15:36:22 2023] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
+4:[Wed Oct 18 15:40:55 2023] [ERROR] Failed to locate toy mouse. Milo is bored.
+6:[Wed Oct 18 15:42:42 2023] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
 ```
 
 ### The flags you’ll use most
@@ -101,10 +101,10 @@ findstr "ERROR" milo*.log
 ```
 
 ```text
-milo0001.log:[Wed Oct 18 15:36:22 2024] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
-milo0001.log:[Wed Oct 18 15:40:55 2024] [ERROR] Failed to locate toy mouse. Milo is bored.
-milo0001.log:[Wed Oct 18 15:42:42 2024] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
-milo0002.log:[Thu Oct 19 09:12:01 2024] [ERROR] Cuddle request denied. User is busy working.
+milo0001.log:[Wed Oct 18 15:36:22 2023] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
+milo0001.log:[Wed Oct 18 15:40:55 2023] [ERROR] Failed to locate toy mouse. Milo is bored.
+milo0001.log:[Wed Oct 18 15:42:42 2023] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
+milo0002.log:[Thu Oct 19 09:12:01 2023] [ERROR] Cuddle request denied. User is busy working.
 ```
 
 Each match now shows which file it came from: errors in `milo0001` and in `milo0002`.
@@ -118,8 +118,10 @@ findstr /S "ERROR" milo*.log
 ```
 
 ```text
-logs/milo2024/milo0001.log:[Wed Oct 18 15:36:22 2024] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
-logs/milo2024/milo0002.log:[Thu Oct 19 09:12:01 2024] [ERROR] Cuddle request denied. User is busy working.
+milo2023\milo0001.log:[Wed Oct 18 15:36:22 2023] [ERROR] Treat supply exhausted. Action required: Refill treat jar.
+milo2023\milo0001.log:[Wed Oct 18 15:40:55 2023] [ERROR] Failed to locate toy mouse. Milo is bored.
+milo2023\milo0001.log:[Wed Oct 18 15:42:42 2023] [ERROR] Milo uninterested in laser pointer. Searching for alternate entertainment.
+milo2023\milo0002.log:[Thu Oct 19 09:12:01 2023] [ERROR] Cuddle request denied. User is busy working.
 ```
 
 *This is the command that found my missing file, except I searched `*.py` instead of `*.log`, because I was looking for a Python file.*
@@ -128,7 +130,7 @@ logs/milo2024/milo0002.log:[Thu Oct 19 09:12:01 2024] [ERROR] Cuddle request den
 
 ### Regular expressions
 
-Sometimes plain text isn’t enough. To find `[CRITICAL]` lines that mention cuddles, from inside `logs/milo2024/`:
+Sometimes plain text isn’t enough. To find `[CRITICAL]` lines that mention cuddles, from inside `logs/milo2023/`:
 
 ```bash
 findstr /R /N "\[CRITICAL\].*cuddle" milo*.log
@@ -139,7 +141,7 @@ findstr /R /N "\[CRITICAL\].*cuddle" milo*.log
 - `cuddle` is the word that must come after.
 
 ```text
-milo0001.log:7:[Wed Oct 18 15:43:59 2024] [CRITICAL] Milo demand for cuddles exceeded limit. Immediate attention required.
+milo0001.log:7:[Wed Oct 18 15:43:59 2023] [CRITICAL] Milo demand for cuddles exceeded limit. Immediate attention required.
 ```
 
 You get the file, the line number and the line itself.

@@ -1,0 +1,18 @@
+---
+// "I build a lot more in private": a short line (top of the home page) or a box with a button (after
+// the project lists). The link opens an email with the subject filled in. Wording lives in site.ts.
+import { links, privateWork } from '../data/site';
+
+interface Props { box?: boolean }
+const { box = false } = Astro.props;
+const mail = `mailto:${links.email}?subject=${encodeURIComponent(privateWork.subject)}`;
+---
+{box ? (
+  <aside class="private-box" aria-labelledby="private-h">
+    <h2 id="private-h">More, in private</h2>
+    <p>{privateWork.text}</p>
+    <p class="cta"><a class="primary" href={mail}>{privateWork.ask}</a></p>
+  </aside>
+) : (
+  <p class="private">{privateWork.text} <a href={mail}>{privateWork.ask}.</a></p>
+)}

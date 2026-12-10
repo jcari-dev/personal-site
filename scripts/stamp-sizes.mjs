@@ -1,4 +1,4 @@
-// Runs after `astro build` (and after verify.mjs). For every built page it measures:
+// Runs after `astro build` and finish.mjs, before verify.mjs. For every built page it measures:
 //   - size:  what a visitor downloads (the page, Brotli-compressed like the CDN serves it)
 //   - CO₂:   estimated grams per visit, Sustainable Web Design model v4 (@tgwf/co2)
 //   - grade: Flesch–Kincaid reading grade of the page's prose (code blocks excluded)
@@ -32,12 +32,18 @@ function readingGrade(html) {
   return `Grade ${Math.max(1, Math.round(g))}`;
 }
 
+// The page's own scripts (not JSON-LD or speculation rules, which are data), Brotli-compressed
+// on their own. They are inline, so this is already counted in the page size too.
+const SCRIPT = /<script(?![^>]*type="(?:application\/ld\+json|speculationrules)")[^>]*>([\s\S]*?)<\/script>/g;
+const jsLabel = (html) => { const code = [...html.matchAll(SCRIPT)].map((m) => m[1]).join('\n'); return code ? kb(brotli(code)) : '0 KB'; };
+
 function stamp(html, gradeLabel) {
   // The numbers change the size by a few bytes, so measure, write, and measure again.
   let out = html;
+  const js = jsLabel(html);
   for (let i = 0; i < 3; i++) {
     const size = brotli(out);
-    out = html.replaceAll('__PAGE_SIZE__', kb(size)).replaceAll('__PAGE_CO2__', grams(size)).replaceAll('__PAGE_GRADE__', gradeLabel);
+    out = html.replaceAll('__PAGE_SIZE__', kb(size)).replaceAll('__PAGE_CO2__', grams(size)).replaceAll('__PAGE_GRADE__', gradeLabel).replaceAll('__PAGE_JS__', js);
   }
   return out;
 }
@@ -61,7 +67,7 @@ for await (const file of htmlFiles(DIST)) {
   const out = stamp(html, grade);
   await writeFile(file, out);
   const size = brotli(out);
-  if (!name.startsWith('/styles/')) rows.push({ name, size, grade });
+  rows.push({ name, size, grade });
   console.log(`stamped ${kb(size).padStart(7)} ${grams(size).padStart(9)} ${grade.padStart(9)}  ${name}`);
 }
 

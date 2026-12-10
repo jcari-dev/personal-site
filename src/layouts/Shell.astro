@@ -1,5 +1,8 @@
 ---
-// Every page of the real site: head, header with navigation and theme picker, main, spec footer.
+// Every page: head, header with navigation and theme picker, main, spec footer.
+// Two small inline scripts are optional extras: every page works the same with scripts off.
+// Inline, so each page is still one download; the footer reports their measured size, and
+// verify.mjs fails the build if either passes 2 KB.
 import Site from './Site.astro';
 import Options from '../components/Options.astro';
 import Spec from '../components/Spec.astro';
@@ -29,8 +32,14 @@ const nav = [
         {nav.map((n) => <a href={n.href} aria-current={current === n.key ? 'page' : undefined}>{n.label}</a>)}
       </nav>
       <Options />
+      {/* Remembers the theme picked above, across pages and visits. Runs before the page is
+          drawn, so a saved dark theme never flashes light. */}
+      <script is:inline>try{var t=localStorage.getItem('theme'),r=t&&document.getElementById(t);if(r)r.checked=true;document.addEventListener('change',function(e){if(e.target.name==='theme')localStorage.setItem('theme',e.target.id)})}catch(e){}</script>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
     <Spec figures={figures} scores={scores} />
   </div>
+  {/* Copy buttons: one after each [data-copy] link (the email) and one on each code block.
+      Only where the clipboard is available; a hidden live region announces "Copied". */}
+  <script is:inline>(function(){var c=navigator.clipboard;if(!c)return;var l=document.createElement('span');l.className='sr-only';l.setAttribute('aria-live','polite');document.body.append(l);function add(el,get,label){var b=document.createElement('button');b.type='button';b.className='copy';b.textContent=label;b.onclick=function(){c.writeText(get()).then(function(){b.textContent=l.textContent='Copied';setTimeout(function(){b.textContent=label;l.textContent=''},2000)})};el.after(b)}document.querySelectorAll('[data-copy]').forEach(function(a){add(a,function(){return a.dataset.copy},'Copy email')});document.querySelectorAll('.prose pre').forEach(function(p){var w=document.createElement('div');w.className='code';p.before(w);w.append(p);add(p,function(){return p.innerText},'Copy')})})();</script>
 </Site>

@@ -1,0 +1,99 @@
+---
+// Checkmate Claw: goal, design drawings, decisions and build log. The CAD files and code are not
+// published. Pieces are identified by an NFC reader in the claw, not a camera. The main program isn't
+// written yet, so the page says what it will do, never that it plays. Build-log entries live in
+// src/data/site.ts.
+import Shell from '../../layouts/Shell.astro';
+import Figure from '../../components/Figure.astro';
+import Anchor from '../../components/Anchor.astro';
+import '../../styles/post.css';
+import { robot } from '../../data/site';
+import machine from '../../assets/robot/machine.webp';
+import claw from '../../assets/robot/claw.webp';
+import machineDark from '../../assets/robot/machine-dark.webp';
+import clawDark from '../../assets/robot/claw-dark.webp';
+import app from '../../assets/robot/app.png';
+import dFrame from '../../assets/robot/design/frame.png';
+import dParts from '../../assets/robot/design/parts.png';
+import dCrash from '../../assets/robot/design/crash-test.png';
+import dClaw from '../../assets/robot/design/claw-exploded.png';
+import dPcb from '../../assets/robot/design/sensor-board.png';
+import dPiece from '../../assets/robot/design/piece-section.png';
+
+const day = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const pics = {
+  app: { src: app, alt: 'SKR Control: a dark desktop app with one panel per motor, each showing its position and buttons to move it', caption: 'SKR Control, my Python app for the motor board, with the drivers connected.' },
+  claw: { src: claw, dark: clawDark, cad: true, alt: 'Render of the claw over the board: a servo above a gear and two racks, with two hook fingers closing on a knight', caption: 'Claw v0.3 closing on a knight by its neck. Rendered from my CAD; the board is drawn from my concept design.' },
+};
+// Gallery: design drawings and renders from the project's CAD.
+const design = [
+  { src: dFrame, alt: 'Drawing of the aluminum frame in color-coded bar lengths, with a list of bars and hardware', caption: 'The frame: stock aluminum bars in three lengths, joined with screws. No cutting, drilling or welding.' },
+  { src: dParts, alt: 'Nine blue 3D-printed parts, each labeled with its name and size', caption: 'The nine 3D-printed gantry parts, laid flat the way they print.' },
+  { src: dCrash, alt: 'The whole gantry with its printed parts in place, and a labeled close-up of the carriages', caption: 'Every part in place. A CAD check at all eight corners of the claw’s travel found no collisions.' },
+  { src: dClaw, alt: 'The claw taken apart into layers: ring, servo, saddle, gear, two racks, guide and two hook fingers', caption: 'Claw v0.3 taken apart: a servo turns a gear between two racks, closing two hook fingers.' },
+  { src: dPcb, alt: 'A square green circuit board with 16 small sensors in a grid and a few chips in the middle', caption: 'Sensor board v0.2.1, designed in KiCad: 16 magnet sensors, one per square. One design, built seven times: four under the board, two under the graveyard, one spare.' },
+  { src: dPiece, alt: 'A pawn, a knight and a king cut in half, showing a magnet in each base and a sticker in each head', caption: 'Pieces cut in half: a magnet in the base for the board’s sensors, an NFC sticker in the head for the claw. Both are sealed in during a pause in the print.' },
+];
+let n = 1;
+const gallery = design.map((d) => ({ ...d, n: ++n }));
+const numbered = robot.log.map((e) => ({ ...e, fig: e.pic ? ++n : 0 }));
+---
+<Shell title={`${robot.name}: Jorge Caridad`} description="Checkmate Claw, a robot in progress by Jorge Caridad: a claw machine that will make every move of an online chess game on a real board, on a livestream." current="work" figures={n}>
+  <header class="page-head">
+    <p class="kicker">Work · {robot.status} · started {robot.started}</p>
+    <h1>{robot.name}</h1>
+    <p class="lede">{robot.goal}</p>
+  </header>
+
+  <Figure src={machine} dark={machineDark} cad n={1} alt="Render of the robot: a black aluminum frame with belts along the top and a claw lowering onto a chess piece on the board" caption="Checkmate Claw as designed so far, rendered from my CAD: stock aluminum bars, 3D-printed carriages and claw, four stepper motors and belts. The board is drawn from my concept design: a printed top plate with a cup per square, over factory-made sensor boards. Wiring and electronics aren’t modeled yet. A render, not a photo." />
+
+  <h2 id="design">How it’s designed <Anchor id="design" /></h2>
+  <p>Drawings from my own CAD and design notes.</p>
+  <div class="gallery">
+    {gallery.map((d) => <Figure {...d} cad cell />)}
+  </div>
+
+  <h2 id="how">How a move will work <Anchor id="how" /></h2>
+  <ol class="steps">
+    <li>A player moves on Lichess, which checks that the move is legal.</li>
+    <li>A Raspberry Pi gets the move and looks up the claw’s path in a fixed table of the 64 squares.</li>
+    <li>The Pi sends simple commands over USB to the motor board, which drives four motors: two for one direction, one for the other, and one for the lift.</li>
+    <li>The claw lowers, grips the piece by its neck, lifts it over the other pieces and sets it down on its new square.</li>
+    <li>Magnet sensors under the board confirm the move, and an NFC reader in the claw checks which piece it is holding. If anything disagrees, the robot stops and asks for help instead of guessing.</li>
+  </ol>
+
+  <h2 id="decisions">Decisions so far <Anchor id="decisions" /></h2>
+  <ul class="items" role="list">
+    <li><h3>A gantry, not a robot arm</h3><p>Belts move in straight lines, so every square gets the same accuracy, while an arm is least accurate at its far corners. Each square is just an X and a Y, with no arm angles to calculate.</p></li>
+    <li><h3>Two sensors that check each other</h3><p>Magnets under the board say which squares are full; an NFC reader in the claw reads a tag sealed inside each piece to say which piece it is. They work in completely different ways, so they rarely fail together. A move counts only when both agree.</p></li>
+    <li><h3>One grip for every piece</h3><p>Every piece has the same neck shape, so one claw with two hook fingers can pick up any of them.</p></li>
+    <li><h3>No cutting, drilling or welding</h3><p>The frame is stock aluminum bars joined with screws, so it can be built at home with two Allen keys.</p></li>
+  </ul>
+
+  <h2 id="log">Build log <Anchor id="log" /></h2>
+  <ol class="items log" role="list">
+    {numbered.map((e) => (
+      <li>
+        <p class="meta"><time datetime={e.date}>{day(e.date)}</time></p>
+        <p>{e.text}</p>
+        {e.pic && <Figure {...pics[e.pic]} n={e.fig} />}
+      </li>
+    ))}
+  </ol>
+
+  <p class="more"><a href="/work/">All projects, year by year</a></p>
+</Shell>
+
+<style>
+  .steps { padding-left: 1.3rem; margin: 0; }
+  .steps li + li { margin-top: .5rem; }
+  .steps li::marker { color: var(--soft); font-family: var(--mono); }
+  .log :global(.fig) { margin: 1rem 0 .25rem; }
+  /* Two per row where there's room, one on phones. Every tile is the same shape; the drawings all have
+     white backgrounds, so the white letterboxing around each one doesn't show. :global() because the
+     figures are another component, which Astro's scoped styles don't reach. */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 1.25rem; }
+  .gallery :global(.fig) { margin: .75rem 0; }
+  .gallery :global(.fig img) { aspect-ratio: 16 / 10; object-fit: contain; background: #fff; }
+  .log > li > p + p { margin-top: .2rem; color: var(--ink); }
+</style>

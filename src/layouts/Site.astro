@@ -1,6 +1,7 @@
 ---
 // Page shell for the real site: per-page title, description, canonical, share tags,
-// RSS link and structured data. No scripts are executed (JSON-LD is data, not code).
+// RSS link, structured data and the printed page header. JSON-LD and the speculation rules
+// are data, not code; the only scripts are Shell.astro's optional extras.
 interface Props {
   title: string;
   description: string;
@@ -18,7 +19,6 @@ const speculation = {
       { href_matches: '/*' },
       { not: { href_matches: '/_astro/*' } },
       { not: { href_matches: '/rss.xml' } },
-      { not: { href_matches: '/styles/*' } },
     ] },
     eagerness: 'moderate',
   }],
@@ -32,7 +32,8 @@ const speculation = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 20x20 24x24 32x32 40x40 48x48 64x64" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="Jorge Caridad: Journal" href="/rss.xml" />
     <meta name="color-scheme" content="light dark" />
     <meta property="og:type" content={type} />
@@ -45,6 +46,8 @@ const speculation = {
     <script type="speculationrules" set:html={JSON.stringify(speculation)} />
     <meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)" />
+    {/* The page's title at the top left of every printed sheet (page numbers are in site.css). */}
+    <style is:inline set:html={`@media print{@page{@top-left{content:${JSON.stringify(title)};font:8pt ui-sans-serif,system-ui,sans-serif;color:#555}}}`} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to main content</a>

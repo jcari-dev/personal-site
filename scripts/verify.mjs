@@ -1,9 +1,18 @@
-// Runs after `astro build`. Fails the build (exit 1) if any real page has invalid HTML or a
-// broken internal link, so the footer's "Valid HTML: 0 errors" and the colophon's
-// "Broken links: 0" can never be false. Design explorations under /styles/ are skipped.
+// Runs after `astro build` and stamp-sizes.mjs. Fails the build (exit 1) if any page has invalid
+// HTML, a broken internal link, or goes over its size budget, so the footer's "Valid HTML: 0 errors",
+// the colophon's "Broken links: 0" and the size claims can never be false.
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
+import { brotliCompressSync, constants } from 'node:zlib';
 import { HtmlValidate } from 'html-validate';
+
+// Budgets. Pages: 14 KB Brotli-compressed, about what a server sends in its first round trip
+// (GitHub Pages may serve gzip, a little larger). Images under /_astro/: 60 KB each.
+// Inline scripts: 2 KB each, before compression.
+const KB = 1024;
+const PAGE_BUDGET = 14 * KB, IMAGE_BUDGET = 60 * KB, SCRIPT_BUDGET = 2 * KB;
+const brotli = (s) => brotliCompressSync(Buffer.from(s), { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length;
+const SCRIPT = /<script(?![^>]*type="(?:application\/ld\+json|speculationrules)")[^>]*>([\s\S]*?)<\/script>/g;
 
 const DIST = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const validator = new HtmlValidate({
@@ -24,7 +33,7 @@ const validator = new HtmlValidate({
 async function* htmlFiles(dir) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
-    if (e.isDirectory()) { if (e.name !== 'styles') yield* htmlFiles(p); }
+    if (e.isDirectory()) yield* htmlFiles(p);
     else if (e.name.endsWith('.html')) yield p;
   }
 }
@@ -36,11 +45,19 @@ async function resolves(url) {
   return (await exists(base)) && (await stat(base)).isFile() || (await exists(join(base, 'index.html')));
 }
 
-let htmlErrors = 0, broken = 0, pages = 0, links = 0;
+let htmlErrors = 0, broken = 0, pages = 0, links = 0, overBudget = 0, largest = 0;
 for await (const file of htmlFiles(DIST)) {
   pages++;
   const name = relative(DIST, file).split(sep).join('/');
   const html = await readFile(file, 'utf8');
+
+  const size = brotli(html), budget = PAGE_BUDGET;
+  largest = Math.max(largest, size / budget);
+  if (size > budget) { overBudget++; console.error(`  over budget   ${name}  ${size} B > ${budget} B (Brotli)`); }
+  for (const [, code] of html.matchAll(SCRIPT)) {
+    const bytes = Buffer.byteLength(code);
+    if (bytes > SCRIPT_BUDGET) { overBudget++; console.error(`  over budget   ${name}  inline script ${bytes} B > ${SCRIPT_BUDGET} B`); }
+  }
 
   const report = await validator.validateString(html, name);
   for (const r of report.results) for (const m of r.messages) {
@@ -61,5 +78,22 @@ for await (const file of htmlFiles(DIST)) {
   }
 }
 
-console.log(`verify: ${pages} pages · ${links} internal links · ${htmlErrors} HTML errors · ${broken} broken links`);
-if (htmlErrors || broken) process.exit(1);
+// Images under /_astro/ (built by astro:assets) must each stay within the image budget.
+async function* assetFiles(dir) {
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) yield* assetFiles(p);
+    else if (/\.(avif|webp|png|jpe?g|gif|svg)$/i.test(e.name)) yield p;
+  }
+}
+let images = 0;
+if (await exists(join(DIST, '_astro'))) {
+  for await (const file of assetFiles(join(DIST, '_astro'))) {
+    images++;
+    const size = (await stat(file)).size;
+    if (size > IMAGE_BUDGET) { overBudget++; console.error(`  over budget   ${relative(DIST, file).split(sep).join('/')}  ${size} B > ${IMAGE_BUDGET} B`); }
+  }
+}
+
+console.log(`verify: ${pages} pages · ${links} internal links · ${htmlErrors} HTML errors · ${broken} broken links · ${overBudget} over budget (fullest page at ${Math.round(largest * 100)}% of its budget, ${images} images checked)`);
+if (htmlErrors || broken || overBudget) process.exit(1);

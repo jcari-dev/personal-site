@@ -1,39 +1,53 @@
 ---
-// Homepage: name, role, one headline result, proof points, contact, work, writing, about.
+// Homepage: name, role, one headline result, proof points, contact, what's being built now,
+// featured work, writing, about.
+import ThemePicture from '../components/ThemePicture.astro';
+import PrivateWork from '../components/PrivateWork.astro';
 import Shell from '../layouts/Shell.astro';
-import { links, archive } from '../data/site';
+import { links, featured, robot } from '../data/site';
+import { pageFor } from '../data/projects';
+import machine from '../assets/robot/machine.webp';
+import machineDark from '../assets/robot/machine-dark.webp';
 import { entries } from '../lib/book';
 
-const projects = [
-  { name: 'Chess Online', problem: 'Playing chess with friends live, in the browser.', result: 'Real-time multiplayer, plus an AI opponent.', tags: 'Real-time · AI' },
-  { name: 'PyWorldAtlas', problem: 'Getting detailed country data in Python.', result: 'A package with full country profiles on a compact SQLite database.', tags: 'Python · SQLite' },
-  { name: 'Easy Custom Autofill', problem: 'Typing the same form fields over and over.', result: 'A Chrome extension that fills them fast and safely.', tags: 'Chrome · JavaScript' },
-];
+const projects = featured;
+
 const posts = (await entries()).reverse();
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const day = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const latest = robot.log[0];
 const person = {
   '@context': 'https://schema.org', '@type': 'Person', name: 'Jorge Caridad', jobTitle: 'Software Engineer',
-  url: 'https://www.jorges-tech-journal.dev/', homeLocation: { '@type': 'Place', name: 'Lowell, Massachusetts' },
+  url: 'https://jorgecaridad.dev/', homeLocation: { '@type': 'Place', name: 'Lowell, Massachusetts' },
   knowsLanguage: ['en', 'es'], sameAs: [links.github, links.linkedin],
 };
 ---
 <Shell
   title="Jorge Caridad: Software Engineer"
-  description="Jorge Caridad is a software engineer in Lowell, Massachusetts, who builds fast, simple web apps in Python and TypeScript, from the database to the browser."
+  description="Jorge Caridad is a full-stack software engineer in Lowell, Massachusetts, working in Python, Django, SQL and JavaScript, from the database to the browser."
   current="home"
   jsonld={person}
 >
   <section class="hero" aria-labelledby="name">
     <h1 id="name">Jorge Caridad</h1>
-    <p class="role">Software engineer · <b>Python</b> &amp; <b>TypeScript</b>, full stack · Lowell, MA</p>
-    <p class="value">I make <del>29-second</del> <ins>0.13-second</ins> APIs.<span class="sr-only"> One endpoint went from 29 seconds to 0.13 seconds.</span></p>
+    <p class="role">Full-stack software engineer · <b>Python</b>, <b>Django</b>, <b>SQL</b> &amp; <b>JavaScript</b> · Lowell, MA, open to remote</p>
+    <p class="value">I cut a 23-hour data job to under 2 hours.</p>
     <ul class="proof" role="list" aria-label="Proof points">
-      <li><b>220×</b> faster API, <a href="/journal/caching-django-with-redis/">documented</a></li>
-      <li><b>{archive.length}</b> projects shipped</li>
+      <li><b>100+</b> staff used my tools daily, <a href="/about/#experience">at Ambri</a></li>
+      <li><b>220×</b> faster demo endpoint, <a href="/journal/caching-django-with-redis/">written up</a></li>
       <li><b>EN · ES</b> bilingual</li>
     </ul>
-    <p class="cta"><a class="primary" href={links.linkedin}>Contact me</a><a href={links.github}>GitHub</a></p>
+    <PrivateWork />
+    <p class="cta"><a class="primary" href={`mailto:${links.email}`} data-copy={links.email}>Email me</a><a href={links.linkedin}>LinkedIn</a><a href={links.github}>GitHub</a></p>
     <p class="a11y">Built for everyone: <a href="/accessibility/">screen readers, keyboard, high contrast, dark mode and print</a>.</p>
+  </section>
+
+  <section class="now" aria-labelledby="now-h">
+    <p class="kicker">Now building</p>
+    <h2 id="now-h"><a href={robot.href}>{robot.name}</a></h2>
+    <p>{robot.goal}</p>
+    <ThemePicture src={machine} dark={machineDark} alt="Render of the robot: a black aluminum frame with belts along the top and a claw lowering onto a chess piece on the board" widths={[400, 800, 1200]} sizes="(max-width: 40rem) 100vw, 36rem" quality={50} />
+    <p class="meta">Latest, {day(latest.date)}: {latest.text} <a href={robot.href}>Build log</a></p>
   </section>
 
   <section aria-labelledby="work-h">
@@ -41,13 +55,15 @@ const person = {
     <ul class="items" role="list">
       {projects.map((p) => (
         <li>
-          <h3>{p.name}</h3>
-          <p><b>Problem:</b> {p.problem} <b>Built:</b> {p.result}</p>
-          <p class="meta">{p.tags}</p>
+          <h3>{(pageFor(p.name) ?? p.href) ? <a href={pageFor(p.name) ?? p.href}>{p.name}</a> : p.name}</h3>
+          <p><b>Problem:</b> {p.problem} <b>Built:</b> {p.built}</p>
+          <p class="meta">{p.kind} · {p.status}</p>
+          {p.note && <p class="note">{p.note}</p>}
         </li>
       ))}
     </ul>
-    <p class="more"><a href="/work/">All {archive.length} projects</a></p>
+    <p class="more"><a href="/work/">All projects, year by year</a></p>
+    <PrivateWork box />
   </section>
 
   <section aria-labelledby="writing-h">

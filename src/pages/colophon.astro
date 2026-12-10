@@ -13,12 +13,12 @@ const pairs = [
   <header class="page-head">
     <p class="kicker">Colophon · Spec sheet</p>
     <h1>How this site is built</h1>
-    <p class="value">Built <del>fast</del> <ins>properly</ins>.</p>
+    <p class="value"><span aria-hidden="true">Built <del>fast</del> <ins>properly</ins>.</span><span class="sr-only">Built properly.</span></p>
     <p class="lede">Speed is only one part of it. A site should also work for everyone, respect privacy, print well and tell the truth. Every number below is measured or enforced by the build.</p>
   </header>
 
   <h2>Every page, measured</h2>
-  <p class="note">Generated after every build. Size is what your browser downloads (Brotli-compressed). Carbon is an estimate using the Sustainable Web Design model. Reading grade is Flesch–Kincaid, on prose only, not code.</p>
+  <p class="note">Generated after every build. Size is the page compressed with Brotli; your browser may get it gzip-compressed, a little larger. Carbon is an estimate using the Sustainable Web Design model. Reading grade is Flesch–Kincaid, on prose only, not code.</p>
   <section class="scroll" tabindex="0" aria-label="Measurements for every page">
     <table class="t">
       <caption class="sr-only">Size, estimated carbon and reading grade of every page</caption>
@@ -29,7 +29,7 @@ const pairs = [
 
   <h2>Accessible</h2>
   <ul class="items" role="list">
-    <li><h3>Screen readers and keyboards</h3><p>Landmarks, headings in order, labelled sections and lists, described figures, a skip link and a visible focus outline everywhere.</p></li>
+    <li><h3>Screen readers and keyboards</h3><p>Landmarks, headings in order, labeled sections and lists, described figures, a skip link and a visible focus outline everywhere.</p></li>
     <li><h3>Contrast: ≥ {contrastLabel}</h3><p>Computed from the actual palette, for every theme:</p>
       <ul class="ratios" role="list">{pairs.map((p) => <li><span>{p.t}, {p.k}</span><b>{p.ratio}:1</b></li>)}</ul>
     </li>
@@ -39,7 +39,7 @@ const pairs = [
 
   <h2>Fast</h2>
   <ul class="items" role="list">
-    <li><h3>One request per page</h3><p>Styling is inlined into each page and text uses your device’s fonts. No JavaScript is needed for anything.</p></li>
+    <li><h3>Text and styles in one request</h3><p>Styling and a small optional script are inlined into each page, and text uses your device’s fonts. No JavaScript is needed for anything; with it on, your theme is remembered and you get copy buttons.</p></li>
     <li><h3>No blink between pages</h3><p>Hover a link (or start pressing it) and the browser quietly renders that page ahead of time, so clicking switches instantly with a short cross-fade instead of a white flash. Done with the browser’s own Speculation Rules and View Transitions, which are declarations, not scripts, and are skipped when you’re saving data or battery.</p></li>
     <li><h3>Images that wait their turn</h3><p>Figures are AVIF in several sizes, load only as you scroll near them, and have their space reserved so nothing shifts.</p></li>
   </ul>
@@ -51,19 +51,19 @@ const pairs = [
 
   <h2>Printable</h2>
   <ul class="items" role="list">
-    <li><h3>Ink-friendly</h3><p>Printing switches to a light, black-and-grey layout with no filled areas, so it needs no colour cartridge and fits on fewer sheets.</p></li>
+    <li><h3>Ink-friendly</h3><p>Printing switches to a light, black-and-gray layout with no filled areas, so it needs no color cartridge and fits on fewer sheets. Every sheet carries the page’s title and its page number.</p></li>
   </ul>
 
   <h2>Honest, and checked by the build</h2>
   <ul class="items" role="list">
     <li><h3>Valid HTML: 0 errors</h3><p>Every page is checked with html-validate on every build. Any error fails the build.</p></li>
     <li><h3>Broken links: 0</h3><p>Every internal link and image is checked on every build. One broken link fails the build.</p></li>
-    <li><h3>Lighthouse: 100 · 100 · 100 · 100</h3><p>Performance, Accessibility, Best Practices and SEO, verified on every page on mobile and desktop before release. The not-found page doesn’t claim scores it can’t have.</p></li>
-    <li><h3>Real numbers in the writing</h3><p>The figures in the <a href="/journal/">journal</a> are screenshots of actual measurements.</p></li>
+    <li><h3>Lighthouse: 100 · 100 · 100 · 100</h3><p>Performance, Accessibility, Best practices and SEO, verified on every page on mobile and desktop before release. The not-found page doesn’t claim scores it can’t have.</p></li>
+    <li><h3>Real numbers in the writing</h3><p>The timings in the <a href="/journal/">journal</a> are screenshots of actual measurements.</p></li>
   </ul>
 
   <h2>Under the hood</h2>
-  <p>Static pages built with Astro, served from a CDN. Content in Markdown. Images optimised with Sharp. Checks with html-validate and the Green Web Foundation’s CO₂.js.</p>
+  <p>Static pages built with Astro, served from a CDN. Content in Markdown. Images optimized with Sharp. Checks with html-validate and the Green Web Foundation’s CO₂.js.</p>
 </Shell>
 
 <style>

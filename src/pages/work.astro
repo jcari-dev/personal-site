@@ -1,25 +1,56 @@
 ---
 import Shell from '../layouts/Shell.astro';
-import { archive, links } from '../data/site';
-const featured = archive.filter((p) => p.status === 'Featured');
-const rest = archive.filter((p) => p.status !== 'Featured');
-const meta = (p: (typeof archive)[number]) => [p.kind, p.stack !== '—' ? p.stack : null].filter(Boolean).join(' · ');
+import Anchor from '../components/Anchor.astro';
+import PrivateWork from '../components/PrivateWork.astro';
+import { featured, timeline, links } from '../data/site';
+import { pageFor } from '../data/projects';
 ---
-<Shell title="Work: Jorge Caridad" description={`All ${archive.length} projects by Jorge Caridad: web apps, a Python package, a browser extension, bots and data work.`} current="work">
+<Shell title="Work: Jorge Caridad" description="Projects by Jorge Caridad since 2021: a chess-playing robot in progress, a Python package, a Chrome extension with 1,000+ users and more." current="work">
   <header class="page-head">
     <p class="kicker">Work</p>
-    <h1>{archive.length} things I’ve built</h1>
-    <p class="lede">The three I’m proudest of first, then everything else, from bootcamp bots to data experiments.</p>
+    <h1>What I’ve built</h1>
+    <p class="lede">The ones I’d show first, then everything else, year by year since 2021. Each says plainly whether it’s live, finished, private or retired.</p>
   </header>
 
-  <h2>Featured</h2>
-  <ul class="items" role="list">
-    {featured.map((p) => <li><h3>{p.name}</h3><p>{p.blurb}</p><p class="meta">{meta(p)}</p></li>)}
-  </ul>
+  <section aria-labelledby="featured">
+    <h2 id="featured">Featured <Anchor id="featured" /></h2>
+    <ul class="items" role="list">
+      {featured.map((p) => (
+        <li>
+          <h3>{(pageFor(p.name) ?? p.href) ? <a href={pageFor(p.name) ?? p.href}>{p.name}</a> : p.name}</h3>
+          <p><b>Problem:</b> {p.problem} <b>Built:</b> {p.built}</p>
+          {p.proof && <p><b>Result:</b> {p.proof}</p>}
+          <p class="meta">{p.kind} · <span class="status">{p.status}</span></p>
+          {p.note && <p class="note">{p.note}</p>}
+        </li>
+      ))}
+    </ul>
+    <PrivateWork box />
+  </section>
 
-  <h2>Everything else</h2>
-  <ul class="items" role="list">
-    {rest.map((p) => <li><h3>{p.name}</h3><p>{p.blurb}</p><p class="meta">{meta(p)}</p></li>)}
-  </ul>
-  <p class="more">Code for most of these lives on <a href={links.github}>GitHub</a>.</p>
+  <section aria-labelledby="timeline">
+    <h2 id="timeline">Year by year <Anchor id="timeline" /></h2>
+    {timeline.map((y) => (
+      <section class="year" aria-labelledby={`y${y.year}`}>
+        <h3 id={`y${y.year}`} class="yr">{y.year}</h3>
+        <ul class="items" role="list">
+          {y.entries.map((e) => (
+            <li>
+              <h4>{(pageFor(e.name) ?? e.href) ? <a href={pageFor(e.name) ?? e.href}>{e.name}</a> : e.name}</h4>
+              <p>{e.blurb}</p>
+              <p class="meta">{e.years} · {e.kind} · <span class="status">{e.status}</span></p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </section>
+  <p class="more">Public code lives on <a href={links.github}>GitHub</a>.</p>
 </Shell>
+
+<style>
+  .status { color: var(--ink); }
+  .yr { font: 700 .95rem/1.4 var(--mono); margin: 1.5rem 0 .25rem; }
+  h4 { font-size: 1rem; margin: 0 0 .15rem; }
+  h4 a { text-decoration-thickness: 1px; }
+</style>

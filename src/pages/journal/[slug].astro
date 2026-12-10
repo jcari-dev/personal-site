@@ -15,7 +15,7 @@ const { title, description, date, strike, images } = post.data;
 const iso = date.toISOString().slice(0, 10);
 const article = {
   '@context': 'https://schema.org', '@type': 'BlogPosting', headline: title, description, datePublished: iso,
-  author: { '@type': 'Person', name: 'Jorge Caridad', url: 'https://www.jorges-tech-journal.dev/' },
+  author: { '@type': 'Person', name: 'Jorge Caridad', url: 'https://jorgecaridad.dev/' },
 };
 ---
 <Shell title={`${title}: Jorge Caridad`} description={description} type="article" jsonld={article} current="writing" figures={images}>

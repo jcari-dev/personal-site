@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /styles/
 
-Sitemap: https://www.jorges-tech-journal.dev/sitemap-index.xml
+Sitemap: https://jorgecaridad.dev/sitemap-index.xml

@@ -1,4 +1,4 @@
-/* Journal entries in the Red Pen design. Builds on site.css (tokens, themes, base). */
+/* Journal entries in the Graphite design. Builds on site.css (tokens, themes, base). */
 
 .entry-head { padding-block: clamp(2rem, 6vw, 3.5rem) 2rem; border-bottom: 1px solid var(--line); margin-bottom: 2rem; }
 .kicker { font: .85rem/1.5 var(--mono); color: var(--soft); margin-bottom: 1rem; }
@@ -15,8 +15,12 @@
 .prose ul, .prose ol { padding-left: 1.3em; }
 .prose li + li { margin-top: .35em; }
 .prose li::marker { color: var(--soft); }
-.prose a { color: var(--ink); text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.prose a { color: var(--ink); text-decoration-color: var(--pen); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.prose a.anchor { text-decoration: none; color: var(--soft); }
 .prose blockquote { margin: 1.5em 0; padding: .1em 0 .1em 1em; border-left: 3px solid var(--pen); color: var(--ink); }
+/* Copy button on code blocks, added by the optional script */
+.code { position: relative; }
+.code .copy { position: absolute; top: .45rem; right: .45rem; }
 .prose code { font: .85em var(--mono); background: color-mix(in srgb, var(--ink) 7%, transparent); padding: .1em .3em; border-radius: 3px; }
 .prose pre { font: .85rem/1.6 var(--mono); padding: 1rem 1.15rem; border-radius: 4px; border: 1px solid var(--line); overflow-x: auto; }
 .prose pre code { background: none; padding: 0; font-size: inherit; }
@@ -39,7 +43,7 @@ body:has(#t-hc:checked) .astro-code, body:has(#t-hc:checked) .astro-code span { 
 .fig figcaption b { color: var(--ink); }
 .fig .zoom { display: block; cursor: zoom-in; border-radius: 4px; }
 .fig .zoom:hover img { border-color: var(--pen); }
-.fig .hint { color: var(--soft); opacity: .8; }
+.fig .hint { color: var(--soft); }
 .fig.narrow { max-width: 20rem; }
 
 /* Turn the page */

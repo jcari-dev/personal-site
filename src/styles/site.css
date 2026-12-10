@@ -1,26 +1,26 @@
-/* --- Red Pen: the site's design system ---
-   Ink on paper. The only colour anywhere is --pen, the editor's red mark.
+/* --- Graphite: the site's design system ---
+   Ink on paper, no colour. --pen is the quiet grey of underlines and marks.
    Themes change colours only, never layout or fonts. */
 
 body {
-  --bg: #fdfdfc; --ink: #1a1a1a; --soft: #575757; --line: #e2e2df; --surface: #fff; --pen: #c4321c;
+  --bg: #fdfdfc; --ink: #1a1a1a; --soft: #575757; --line: #e2e2df; --surface: #fff; --pen: #8a8a8a;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) { body { --bg: #121417; --ink: #e6e6e6; --soft: #a3a9b0; --line: #2a2e34; --surface: #181b1f; --pen: #ff7d66; color-scheme: dark; } }
+@media (prefers-color-scheme: dark) { body { --bg: #121417; --ink: #e6e6e6; --soft: #a3a9b0; --line: #2a2e34; --surface: #181b1f; --pen: #7d838a; color-scheme: dark; } }
 @media (prefers-contrast: more) { body { --soft: var(--ink); --line: var(--ink); } }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) { body { --bg: #000; --ink: #fff; --soft: #fff; --line: #fff; --pen: #ffff00; } }
-body:has(#t-light:checked) { --bg: #fdfdfc; --ink: #1a1a1a; --soft: #575757; --line: #e2e2df; --surface: #fff; --pen: #c4321c; color-scheme: light; }
-body:has(#t-dark:checked) { --bg: #121417; --ink: #e6e6e6; --soft: #a3a9b0; --line: #2a2e34; --surface: #181b1f; --pen: #ff7d66; color-scheme: dark; }
+body:has(#t-light:checked) { --bg: #fdfdfc; --ink: #1a1a1a; --soft: #575757; --line: #e2e2df; --surface: #fff; --pen: #8a8a8a; color-scheme: light; }
+body:has(#t-dark:checked) { --bg: #121417; --ink: #e6e6e6; --soft: #a3a9b0; --line: #2a2e34; --surface: #181b1f; --pen: #7d838a; color-scheme: dark; }
 body:has(#t-hc:checked) { --bg: #000; --ink: #fff; --soft: #fff; --line: #fff; --surface: #000; --pen: #ffff00; color-scheme: dark; }
 /* The theme picker reads these two */
 body { --acc: var(--ink); --acc-ink: var(--bg); }
 
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.125rem/1.5 var(--sans); }
-a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: .2em; }
-a:hover { color: var(--pen); }
-:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { text-decoration-color: var(--ink); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 p { margin: 0; }
 .wrap { max-width: calc(64ch + 2.5rem); margin: 0 auto; padding-inline: 1.25rem; }
 
@@ -31,7 +31,7 @@ p { margin: 0; }
 .bar .home + nav { margin-left: 0; }
 .bar nav a { color: var(--soft); text-decoration: none; padding-block: .6rem; }
 .bar nav a:hover, .bar nav a[aria-current='page'] { color: var(--ink); }
-.bar nav a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: .45em; }
+.bar nav a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: .45em; }
 
 /* Type */
 h1 { font: 750 clamp(2rem, 6vw, 2.75rem)/1.1 var(--sans); letter-spacing: -.03em; margin: 0 0 1rem; }
@@ -42,7 +42,7 @@ h3 { font: 600 1.125rem/1.3 var(--sans); margin: 0 0 .2rem; }
 .lede { font-size: 1.2rem; line-height: 1.45; color: var(--soft); max-width: 40ch; }
 .page-head { padding-block: clamp(2rem, 6vw, 3.5rem) 1.75rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
 
-/* The red pen */
+/* The headline, and the before → after marks the journal posts use */
 .value { font-size: clamp(2rem, 6.5vw, 3rem); line-height: 1.1; letter-spacing: -.03em; font-weight: 750; margin-bottom: 1.25rem; }
 del { color: var(--soft); font-weight: 400; text-decoration: line-through; text-decoration-color: var(--pen); text-decoration-thickness: .14em; white-space: nowrap; }
 ins { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: .14em; text-underline-offset: .14em; color: var(--ink); white-space: nowrap; }
@@ -54,13 +54,40 @@ del, ins { text-decoration-skip-ink: none; } /* a pen stroke doesn't skip letter
 .items p { color: var(--soft); }
 .items p b { color: var(--ink); font-weight: 600; }
 .items .meta { margin-top: .3rem; }
-.items h3 a { text-decoration-thickness: 1px; }
+
+/* Notes beside the work: one plain fact per project. On wide screens
+   they sit in the right margin and fade in as they scroll into view; elsewhere they sit under
+   the project, and browsers without scroll-driven animations simply show them. */
+.items .note { font-size: .875rem; line-height: 1.45; color: var(--soft); margin-top: .5rem; padding-left: .65rem; border-left: 1px solid var(--pen); max-width: 40ch; }
+@media (min-width: 78rem) {
+  .items > li:has(> .note) { position: relative; }
+  .items .note { position: absolute; left: calc(100% + 1.75rem); top: 1rem; width: 13rem; margin: 0; }
+}
+@supports (animation-timeline: view()) {
+  /* Two rules on purpose: the CSS minifier folds a timeline set in the same rule into the
+     `animation` shorthand, which browsers reject, dropping the whole animation. */
+  .items .note { animation: ink linear both; }
+  .items > li > .note { animation-timeline: view(); animation-range: entry 10% cover 30%; }
+}
+/* A left-to-right wipe, not an opacity fade: a half-faded note fails text contrast (Lighthouse
+   caught one at 2.46:1), while wiped-in text is always full strength. */
+/* Both ends are given: from `inset` to the implicit `none` would snap halfway instead of wiping. */
+@keyframes ink { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* § links on headings */
+a.anchor { margin-left: .3rem; color: var(--soft); text-decoration: none; font-weight: 400; opacity: .4; }
+:is(h2, h3):hover a.anchor, a.anchor:focus-visible { opacity: 1; }
+
+/* Copy buttons, added by the optional script */
+.copy { font: .8rem/1 var(--mono); padding: .5rem .65rem; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.copy:hover { border-color: var(--ink); }
+dd .copy { margin-left: .5rem; padding-block: .3rem; }
 
 /* Prose for simple pages */
 .text p + p, .text p + ul, .text ul + p { margin-top: 1rem; }
 .text ul { padding-left: 1.2rem; margin: 0; }
 .text li { margin-bottom: .5rem; }
-.text li::marker { color: var(--pen); }
+.text li::marker { color: var(--soft); }
 
 /* Home */
 .hero { padding-block: clamp(2rem, 7vw, 4.5rem) 2.5rem; border-bottom: 1px solid var(--line); }
@@ -72,11 +99,23 @@ del, ins { text-decoration-skip-ink: none; } /* a pen stroke doesn't skip letter
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
 .cta a { padding-block: .55rem; }
 .cta .primary { background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 600; padding: .7rem 1.25rem; border-radius: 4px; }
-.cta .primary:hover { color: var(--bg); background: var(--pen); }
+.cta .primary:hover { color: var(--bg); background: var(--soft); }
+.private { margin: -.75rem 0 1.5rem; padding: .55rem .85rem; border-left: 3px solid var(--ink); background: var(--surface); }
+.private a { font-weight: 600; }
+.private-box { margin: 2rem 0 0; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.private-box h2 { margin: 0 0 .4rem; }
+.private-box p { margin: 0 0 .9rem; }
+.private-box .cta { margin: 0; }
 .a11y { margin-top: 1.1rem; font-size: .95rem; color: var(--soft); }
 .more { margin-top: 1rem; }
 
-/* Spec sheet footer: the flex */
+/* Now building: the robot, right under the hero */
+.now { padding-block: 2.25rem .25rem; }
+.now .kicker { margin-bottom: .35rem; }
+.now h2 { margin: 0 0 .35rem; }
+.now img { display: block; width: 100%; max-width: 36rem; height: auto; margin: 1.1rem 0 .8rem; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+
+/* Spec sheet footer */
 .spec { margin: 3.5rem 0 4rem; padding-top: 1.25rem; border-top: 2px solid var(--ink); font: .875rem/1.5 var(--mono); max-width: 28rem; }
 .spec dl { margin: 0; }
 .spec dl div { display: flex; align-items: baseline; gap: .5rem; padding-block: .15rem; }
@@ -89,10 +128,14 @@ del, ins { text-decoration-skip-ink: none; } /* a pen stroke doesn't skip letter
 .spec-foot a, .spec-foot span { padding-block: .4rem; }
 .spec-foot span { color: var(--soft); margin-left: auto; }
 
-/* â€”â€”â€” Ultra-eco print: black & grey only, no fills, compact â€”â€”â€” */
+/* --- Ultra-eco print: black & grey only, no fills, compact --- */
 @media print {
-  @page { size: letter; margin: .6in; }
-  .bar, .cta, .opts, .more, .spec-foot { display: none !important; }
+  /* Page numbers at the foot of every sheet; the page's title goes top left (set per page in Site.astro). */
+  @page { size: letter; margin: .6in; @bottom-right { content: counter(page) " of " counter(pages); font: 8pt ui-monospace, monospace; color: #555; } }
+  /* The spec footer (page size, JS, trackers) only means something on screen: on paper it cost an extra sheet. */
+  .bar, .cta, .opts, .more, .spec-foot, .spec, .anchor, .copy { display: none !important; }
+  .items .note { position: static; width: auto; margin-top: .2rem; animation: none !important; }
+  .now img { max-width: 22rem; filter: grayscale(1); }
   body, body:has(input) { --bg: #fff; --ink: #222; --soft: #555; --line: #ccc; --surface: #fff; --pen: #888; background: #fff; color-scheme: light; font-size: 10.5pt; line-height: 1.4; }
   .wrap { max-width: none; padding: 0; }
   .hero, .page-head { padding: 0 0 .6rem; margin-bottom: .6rem; }
@@ -100,6 +143,9 @@ del, ins { text-decoration-skip-ink: none; } /* a pen stroke doesn't skip letter
   .value { font-size: 14pt; font-weight: 400; margin-bottom: .5rem; }
   del, ins { text-decoration-thickness: 1px; }
   h2 { font-size: 12pt; margin: 1rem 0 .4rem; }
+  h1, h2, h3 { break-after: avoid; } /* never strand a heading at the bottom of a sheet */
+  /* Links to other sites print their address. */
+  a[href^="http"]::after { content: " (" attr(href) ")"; font: 400 8.5pt/1.3 var(--mono); color: #555; overflow-wrap: anywhere; }
   .items > li, article.item { padding-block: .35rem; break-inside: avoid; }
   a { color: #222; text-decoration: none; }
   .spec { margin: 1rem 0 0; border-top-width: 1px; }

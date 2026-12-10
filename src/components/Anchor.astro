@@ -1,0 +1,8 @@
+---
+// The § link placed at the end of a heading, so a visitor can share one section.
+// Faint until the heading is hovered or the link has focus; hidden in print.
+// Journal headings get the same markup from scripts/finish.mjs.
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<a class="anchor" href={`#${id}`} aria-label="Link to this section">§</a>

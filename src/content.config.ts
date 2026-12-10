@@ -8,7 +8,7 @@ const journal = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
-    // The Red Pen signature for an entry: a before → after pair, e.g. 29.17 s → 0.13 s.
+    // Optional before → after pair shown under the title, e.g. 29.17 s → 0.13 s.
     strike: z.object({ from: z.string(), to: z.string() }).optional(),
     // Number of figures, shown in the page's spec footer.
     images: z.number().optional(),

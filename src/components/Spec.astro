@@ -1,6 +1,6 @@
 ---
 // The spec-sheet footer. Every value is either measured or enforced by the build:
-//   size, CO₂          → measured per page after build (scripts/stamp-sizes.mjs)
+//   size, CO₂, JS      → measured per page after build (scripts/stamp-sizes.mjs)
 //   valid HTML         → build fails on any error (scripts/verify.mjs)
 //   text contrast      → computed from the palette (src/lib/palette.ts)
 //   Lighthouse scores  → verified on every page, mobile and desktop, before release
@@ -19,7 +19,7 @@ const { figures, scores = true } = Astro.props;
     <div><dt>Valid HTML</dt><dd>0 errors</dd></div>
     <div><dt>Text contrast</dt><dd>≥ {contrastLabel}</dd></div>
     <div><dt>Carbon per visit</dt><dd>__PAGE_CO2__ CO₂</dd></div>
-    <div><dt>JavaScript</dt><dd>0 KB</dd></div>
+    <div><dt>JavaScript</dt><dd>__PAGE_JS__, optional</dd></div>
     <div><dt>Trackers</dt><dd>0</dd></div>
   </dl>
   <p class="spec-note">{scores ? 'Lighthouse: performance · accessibility · best practices · SEO, on mobile and desktop.' : 'No scores here: this page only exists to point you somewhere better.'} <a href="/colophon/">Full spec sheet</a></p>
@@ -27,6 +27,6 @@ const { figures, scores = true } = Astro.props;
     <a href="/accessibility/">Accessibility</a>
     <a href="/rss.xml">RSS</a>
     <a href={links.github}>GitHub</a>
-    <span>Updated Nov 2026</span>
+    <span>Updated Dec 2026</span>
   </p>
 </footer>

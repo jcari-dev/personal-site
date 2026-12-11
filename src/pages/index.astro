@@ -4,7 +4,7 @@
 import ThemePicture from '../components/ThemePicture.astro';
 import PrivateWork from '../components/PrivateWork.astro';
 import Shell from '../layouts/Shell.astro';
-import { links, featured, robot } from '../data/site';
+import { links, featured, robot, builtFor } from '../data/site';
 import { pageFor } from '../data/projects';
 import machine from '../assets/robot/machine.webp';
 import machineDark from '../assets/robot/machine-dark.webp';
@@ -39,7 +39,12 @@ const person = {
     </ul>
     <PrivateWork />
     <p class="cta"><a class="primary" href={`mailto:${links.email}`} data-copy={links.email}>Email me</a><a href={links.linkedin}>LinkedIn</a><a href={links.github}>GitHub</a></p>
-    <p class="a11y">Built for everyone: <a href="/accessibility/">screen readers, keyboard, high contrast, dark mode and print</a>.</p>
+    <div class="built">
+      <p class="kicker" id="built-h">Built for everyone</p>
+      <ul class="tags" role="list" aria-labelledby="built-h">
+        {builtFor.map((t) => <li><a href={t.href}>{t.label}</a></li>)}
+      </ul>
+    </div>
   </section>
 
   <section class="now" aria-labelledby="now-h">

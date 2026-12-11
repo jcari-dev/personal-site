@@ -15,8 +15,9 @@ interface Props {
   sizes: string;
   quality?: number;
   loading?: 'lazy' | 'eager';
+  priority?: boolean; // fetch before other images: the page's largest picture
 }
-const { src, dark, alt, widths, sizes, quality = 60, loading } = Astro.props;
+const { src, dark, alt, widths, sizes, quality = 60, loading, priority = false } = Astro.props;
 const FORMATS = ['avif', 'webp'] as const;
 const sources = (img: ImageMetadata, media?: string) =>
   Promise.all(FORMATS.map(async (format) => ({
@@ -31,5 +32,5 @@ const fallback = await getImage({ src, format: 'webp', width: fw, quality });
 ---
 <picture>
   {all.map((s) => <source media={s.media} type={s.type} srcset={s.srcset} sizes={sizes} />)}
-  <img src={fallback.src} alt={alt} width={fw} height={Math.round((src.height * fw) / src.width)} loading={loading} decoding="async" />
+  <img src={fallback.src} alt={alt} width={fw} height={Math.round((src.height * fw) / src.width)} loading={loading} fetchpriority={priority ? 'high' : undefined} decoding="async" />
 </picture>

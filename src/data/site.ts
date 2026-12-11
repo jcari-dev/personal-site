@@ -161,6 +161,20 @@ export const privateWork = {
   subject: 'What have you been up to lately?',
 };
 
+// The "Built for everyone" tags on the home page. Each claim is checked by the build or by a
+// Lighthouse and accessibility run on every page, and each links to where it is explained.
+export const builtFor = [
+  { label: 'Lighthouse 100', href: '/colophon/#checked' },
+  { label: 'Screen readers', href: '/accessibility/' },
+  { label: 'Keyboard', href: '/accessibility/' },
+  { label: '7:1 contrast', href: '/colophon/#accessible' },
+  { label: 'Dark mode', href: '/accessibility/' },
+  { label: 'Print', href: '/colophon/#printable' },
+  { label: 'Works without JavaScript', href: '/colophon/#fast' },
+  { label: '0 trackers', href: '/colophon/#private' },
+  { label: 'Pages under 14 KB', href: '/colophon/#fast' },
+];
+
 export const links = {
   linkedin: 'https://www.linkedin.com/in/jorge-caridad',
   github: 'https://github.com/jcari-dev',

@@ -3,15 +3,15 @@
 // the colophon's "Broken links: 0" and the size claims can never be false.
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
-import { brotliCompressSync, constants } from 'node:zlib';
+import { gzipSync } from 'node:zlib';
 import { HtmlValidate } from 'html-validate';
 
-// Budgets. Pages: 14 KB Brotli-compressed, about what a server sends in its first round trip
-// (GitHub Pages may serve gzip, a little larger). Images under /_astro/: 60 KB each.
-// Inline scripts: 2 KB each, before compression.
+// Budgets. Pages: 14 KB gzip-compressed (as GitHub Pages serves them), about what a server sends
+// in its first round trip, so every page's text and styles arrive at once. Images under /_astro/:
+// 60 KB each. Inline scripts: 2 KB each, before compression.
 const KB = 1024;
 const PAGE_BUDGET = 14 * KB, IMAGE_BUDGET = 60 * KB, SCRIPT_BUDGET = 2 * KB;
-const brotli = (s) => brotliCompressSync(Buffer.from(s), { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length;
+const gz = (s) => gzipSync(Buffer.from(s), { level: 9 }).length;
 const SCRIPT = /<script(?![^>]*type="(?:application\/ld\+json|speculationrules)")[^>]*>([\s\S]*?)<\/script>/g;
 
 const DIST = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -51,9 +51,9 @@ for await (const file of htmlFiles(DIST)) {
   const name = relative(DIST, file).split(sep).join('/');
   const html = await readFile(file, 'utf8');
 
-  const size = brotli(html), budget = PAGE_BUDGET;
+  const size = gz(html), budget = PAGE_BUDGET;
   largest = Math.max(largest, size / budget);
-  if (size > budget) { overBudget++; console.error(`  over budget   ${name}  ${size} B > ${budget} B (Brotli)`); }
+  if (size > budget) { overBudget++; console.error(`  over budget   ${name}  ${size} B > ${budget} B (gzip)`); }
   for (const [, code] of html.matchAll(SCRIPT)) {
     const bytes = Buffer.byteLength(code);
     if (bytes > SCRIPT_BUDGET) { overBudget++; console.error(`  over budget   ${name}  inline script ${bytes} B > ${SCRIPT_BUDGET} B`); }

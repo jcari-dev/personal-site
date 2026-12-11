@@ -18,19 +18,22 @@ interface Props {
   narrow?: boolean; // for tall photos: shown at ~20rem wide instead of the full column
   cad?: boolean; // made from CAD (renders, drawings): smooth shading and flat colours compress well, so a lower AVIF quality looks the same
   cell?: boolean; // one picture in a gallery grid: about half the column wide (one column on phones)
+  priority?: boolean; // the page's main picture: loaded at once, at high priority, instead of lazily
 }
-const { src, dark, alt, n, caption, narrow = false, cad = false, cell = false } = Astro.props;
+const { src, dark, alt, n, caption, narrow = false, cad = false, cell = false, priority = false } = Astro.props;
 // The full-size copy is AVIF, capped at 1600 px wide (1000 px for tall photos), to keep every image
 // under the 60 KB budget that verify.mjs enforces. Quality: 45 for tall photos, 50 for CAD renders and
 // drawings (flat colours compress well, with no visible loss at 100% zoom), 70 otherwise.
-const quality = cad ? 50 : 60;
+// The in-page copies: 50 for CAD, 55 for tall photos, 60 otherwise.
+const quality = cad ? 50 : narrow ? 55 : 60;
 const full = await getImage({ src, format: 'avif', quality: cad ? 50 : narrow ? 45 : 70, width: Math.min(src.width, narrow ? 1000 : 1600) });
-const widths = (narrow ? [320, 480, 640] : cell ? [360, 720, 1000] : [480, 720, 1000, src.width]).filter((w, i, a) => w <= src.width && a.indexOf(w) === i);
-const sizes = narrow ? '(max-width: 24rem) 100vw, 20rem' : cell ? '(max-width: 36rem) 100vw, 22rem' : '(max-width: 46rem) 100vw, 44rem';
+const widths = (narrow ? [320, 480, 560, 640] : cell ? [360, 560, 720, 1000] : [480, 720, 1000, src.width]).filter((w, i, a) => w <= src.width && a.indexOf(w) === i);
+// Phones: the column is the screen minus the page's 1.25rem side padding.
+const sizes = narrow ? '(max-width: 22.5rem) calc(100vw - 2.5rem), 20rem' : cell ? '(max-width: 36rem) calc(100vw - 2.5rem), 22rem' : '(max-width: 46rem) calc(100vw - 2.5rem), 44rem';
 ---
 <figure class:list={['fig', { narrow }]}>
   <a class="zoom" href={full.src}>
-    <ThemePicture src={src} dark={dark} alt={alt} widths={widths} sizes={sizes} quality={quality} loading="lazy" />
+    <ThemePicture src={src} dark={dark} alt={alt} widths={widths} sizes={sizes} quality={quality} loading={priority ? 'eager' : 'lazy'} priority={priority} />
     <span class="sr-only"> (open full size)</span>
   </a>
   <figcaption><b>Fig. {n}</b> {caption} <span class="hint" aria-hidden="true">Tap or click to enlarge.</span></figcaption>

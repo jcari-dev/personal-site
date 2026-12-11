@@ -1,25 +1,27 @@
 /* --- Graphite: the site's design system ---
-   Ink on paper, no colour. --pen is the quiet grey of underlines and marks.
+   Ink on paper with one warm accent. --pen marks underlines, notes and edits (it only has to
+   stand out from the page); --hi is the same orange at full text contrast, for the numbers,
+   labels and the main button, with --on-hi as the text on it.
    Themes change colours only, never layout or fonts. */
 
 body {
-  --bg: #fdfdfc; --ink: #1a1a1a; --soft: #575757; --line: #e2e2df; --surface: #fff; --pen: #8a8a8a;
+  --bg: #fdfdfc; --ink: #1a1a1a; --soft: #575757; --line: #e2e2df; --surface: #fff; --pen: #ee5f1b; --hi: #9a3412; --on-hi: #fff;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) { body { --bg: #121417; --ink: #e6e6e6; --soft: #a3a9b0; --line: #2a2e34; --surface: #181b1f; --pen: #7d838a; color-scheme: dark; } }
+@media (prefers-color-scheme: dark) { body { --bg: #121417; --ink: #e6e6e6; --soft: #a3a9b0; --line: #2a2e34; --surface: #181b1f; --pen: #ff8a4c; --hi: #ff8a4c; --on-hi: #121417; color-scheme: dark; } }
 @media (prefers-contrast: more) { body { --soft: var(--ink); --line: var(--ink); } }
-@media (prefers-contrast: more) and (prefers-color-scheme: dark) { body { --bg: #000; --ink: #fff; --soft: #fff; --line: #fff; --pen: #ffff00; } }
-body:has(#t-light:checked) { --bg: #fdfdfc; --ink: #1a1a1a; --soft: #575757; --line: #e2e2df; --surface: #fff; --pen: #8a8a8a; color-scheme: light; }
-body:has(#t-dark:checked) { --bg: #121417; --ink: #e6e6e6; --soft: #a3a9b0; --line: #2a2e34; --surface: #181b1f; --pen: #7d838a; color-scheme: dark; }
-body:has(#t-hc:checked) { --bg: #000; --ink: #fff; --soft: #fff; --line: #fff; --surface: #000; --pen: #ffff00; color-scheme: dark; }
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) { body { --bg: #000; --ink: #fff; --soft: #fff; --line: #fff; --pen: #ffff00; --hi: #ffff00; --on-hi: #000; } }
+body:has(#t-light:checked) { --bg: #fdfdfc; --ink: #1a1a1a; --soft: #575757; --line: #e2e2df; --surface: #fff; --pen: #ee5f1b; --hi: #9a3412; --on-hi: #fff; color-scheme: light; }
+body:has(#t-dark:checked) { --bg: #121417; --ink: #e6e6e6; --soft: #a3a9b0; --line: #2a2e34; --surface: #181b1f; --pen: #ff8a4c; --hi: #ff8a4c; --on-hi: #121417; color-scheme: dark; }
+body:has(#t-hc:checked) { --bg: #000; --ink: #fff; --soft: #fff; --line: #fff; --surface: #000; --pen: #ffff00; --hi: #ffff00; --on-hi: #000; color-scheme: dark; }
 /* The theme picker reads these two */
 body { --acc: var(--ink); --acc-ink: var(--bg); }
 
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.125rem/1.5 var(--sans); }
 a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 1px; text-underline-offset: .2em; }
-a:hover { text-decoration-color: var(--ink); text-decoration-thickness: 2px; }
+a:hover { text-decoration-color: var(--hi); text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 p { margin: 0; }
 .wrap { max-width: calc(64ch + 2.5rem); margin: 0 auto; padding-inline: 1.25rem; }
@@ -38,7 +40,7 @@ h1 { font: 750 clamp(2rem, 6vw, 2.75rem)/1.1 var(--sans); letter-spacing: -.03em
 h2 { font: 700 1.375rem/1.25 var(--sans); letter-spacing: -.01em; margin: 2.75rem 0 1rem; }
 h3 { font: 600 1.125rem/1.3 var(--sans); margin: 0 0 .2rem; }
 .meta { font: .875rem/1.5 var(--mono); color: var(--soft); }
-.kicker { font: .85rem/1.5 var(--mono); color: var(--soft); margin-bottom: 1rem; }
+.kicker { font: .85rem/1.5 var(--mono); color: var(--hi); margin-bottom: 1rem; }
 .lede { font-size: 1.2rem; line-height: 1.45; color: var(--soft); max-width: 40ch; }
 .page-head { padding-block: clamp(2rem, 6vw, 3.5rem) 1.75rem; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
 
@@ -95,12 +97,13 @@ dd .copy { margin-left: .5rem; padding-block: .3rem; }
 .role { color: var(--soft); margin-bottom: 1.25rem; }
 .role b { color: var(--ink); font-weight: 600; }
 .proof { list-style: none; margin: 0 0 1.75rem; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
+.proof b { color: var(--hi); }
 .proof a { text-decoration-thickness: 1px; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
 .cta a { padding-block: .55rem; }
-.cta .primary { background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 600; padding: .7rem 1.25rem; border-radius: 4px; }
-.cta .primary:hover { color: var(--bg); background: var(--soft); }
-.private { margin: -.75rem 0 1.5rem; padding: .55rem .85rem; border-left: 3px solid var(--ink); background: var(--surface); }
+.cta .primary { background: var(--hi); color: var(--on-hi); text-decoration: none; font-weight: 600; padding: .7rem 1.25rem; border-radius: 4px; }
+.cta .primary:hover { color: var(--bg); background: var(--ink); }
+.private { margin: -.75rem 0 1.5rem; padding: .55rem .85rem; border-left: 3px solid var(--pen); background: var(--surface); }
 .private a { font-weight: 600; }
 .private-box { margin: 2rem 0 0; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .private-box h2 { margin: 0 0 .4rem; }
@@ -136,7 +139,7 @@ dd .copy { margin-left: .5rem; padding-block: .3rem; }
   .bar, .cta, .opts, .more, .spec-foot, .spec, .anchor, .copy { display: none !important; }
   .items .note { position: static; width: auto; margin-top: .2rem; animation: none !important; }
   .now img { max-width: 22rem; filter: grayscale(1); }
-  body, body:has(input) { --bg: #fff; --ink: #222; --soft: #555; --line: #ccc; --surface: #fff; --pen: #888; background: #fff; color-scheme: light; font-size: 10.5pt; line-height: 1.4; }
+  body, body:has(input) { --bg: #fff; --ink: #222; --soft: #555; --line: #ccc; --surface: #fff; --pen: #888; --hi: #222; --on-hi: #fff; background: #fff; color-scheme: light; font-size: 10.5pt; line-height: 1.4; }
   .wrap { max-width: none; padding: 0; }
   .hero, .page-head { padding: 0 0 .6rem; margin-bottom: .6rem; }
   h1 { font-weight: 400; color: #8a8a8a; }

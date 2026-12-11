@@ -4,8 +4,12 @@ import { contrastLabel, themes, contrast } from '../lib/palette';
 const pairs = [
   ['Light', 'body text', themes.light.text.body, themes.light.bg],
   ['Light', 'secondary text', themes.light.text.secondary, themes.light.bg],
+  ['Light', 'orange highlights', themes.light.text.highlight, themes.light.bg],
+  ['Light', 'button', themes.light.button.fg, themes.light.button.bg],
   ['Dark', 'body text', themes.dark.text.body, themes.dark.bg],
   ['Dark', 'secondary text', themes.dark.text.secondary, themes.dark.bg],
+  ['Dark', 'orange highlights', themes.dark.text.highlight, themes.dark.bg],
+  ['Dark', 'button', themes.dark.button.fg, themes.dark.button.bg],
   ['High contrast', 'all text', themes.highContrast.text.body, themes.highContrast.bg],
 ].map(([t, k, fg, bg]) => ({ t, k, ratio: Math.floor(contrast(fg, bg) * 10) / 10 }));
 ---

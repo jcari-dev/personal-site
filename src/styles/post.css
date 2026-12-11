@@ -1,7 +1,7 @@
 /* Journal entries in the Graphite design. Builds on site.css (tokens, themes, base). */
 
 .entry-head { padding-block: clamp(2rem, 6vw, 3.5rem) 2rem; border-bottom: 1px solid var(--line); margin-bottom: 2rem; }
-.kicker { font: .85rem/1.5 var(--mono); color: var(--soft); margin-bottom: 1rem; }
+.kicker { font: .85rem/1.5 var(--mono); color: var(--hi); margin-bottom: 1rem; }
 .entry-head h1 { font: 750 clamp(2rem, 6vw, 2.75rem)/1.1 var(--sans); letter-spacing: -.03em; margin: 0 0 1rem; color: var(--ink); }
 .entry-head .value { font-size: clamp(1.6rem, 5vw, 2.25rem); line-height: 1.1; letter-spacing: -.03em; font-weight: 750; margin-bottom: 1rem; }
 .dek { font-size: 1.2rem; line-height: 1.45; color: var(--soft); max-width: 40ch; }

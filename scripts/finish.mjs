@@ -1,12 +1,15 @@
-// Runs after `astro build`. Two finishing touches on the built pages:
+// Runs after `astro build`. Three finishing touches on the built pages:
 //
 // 1. Old addresses. GitHub Pages has no redirect rules, so each address from the previous (Sphinx)
 //    journal gets a tiny page that forwards to its new home. The old domain forwards here with the
 //    path kept, so these paths must exist here too.
 // 2. § links on journal headings. Astro 7's default Markdown processor runs no rehype plugins, so
 //    the link is added here, with the same markup as src/components/Anchor.astro.
+// 3. Content Security Policy. Every page gets a <meta> policy right after its charset, allowing
+//    only its own inline scripts, by hash (see csp.mjs).
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { tagFor } from './csp.mjs';
 
 const DIST = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const SITE = 'https://jorgecaridad.dev';
@@ -51,3 +54,22 @@ for (const slug of await readdir(join(DIST, 'journal'), { withFileTypes: true })
   await writeFile(file, html.slice(0, start) + body + html.slice(end));
 }
 console.log(`anchors: § links on ${anchored} journal headings`);
+
+async function* htmlFiles(dir) {
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) yield* htmlFiles(p);
+    else if (e.name.endsWith('.html')) yield p;
+  }
+}
+const CHARSET = '<meta charset="utf-8">';
+let secured = 0;
+for await (const file of htmlFiles(DIST)) {
+  const html = await readFile(file, 'utf8');
+  const at = html.indexOf(CHARSET);
+  if (at < 0) throw new Error(`no ${CHARSET} in ${file}`);
+  const end = at + CHARSET.length;
+  await writeFile(file, html.slice(0, end) + tagFor(html) + html.slice(end));
+  secured++;
+}
+console.log(`csp: a Content Security Policy on ${secured} pages`);

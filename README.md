@@ -12,6 +12,7 @@ Live at **[jorgecaridad.dev](https://jorgecaridad.dev)**.
 - **No JavaScript required.** Two small optional inline scripts remember your theme and add copy buttons. Everything else, including the theme picker, is HTML and CSS.
 - **Built for everyone.** Semantic HTML, full keyboard use with a visible focus outline, at least 7:1 text contrast in every theme (computed from the palette at build time), light, dark and high-contrast themes, reduced motion, reflow at 400% zoom, and a black-and-grey print stylesheet.
 - **Private.** No analytics, cookies, ads, third-party scripts or web fonts.
+- **Locked down.** A Content Security Policy on every page: a script runs only if its SHA-256 hash is in the policy, so injected code never does.
 - **Images that wait their turn.** AVIF with WebP fallback, several widths per image, and space reserved so nothing shifts. A page's main picture loads first; the rest load as you scroll.
 - **Numbers that can't drift.** The size, carbon and reading-grade figures in each page's footer are measured after every build and written into the page, never typed by hand.
 
@@ -35,9 +36,9 @@ npm run preview   # serve the built site
 `npm run build` runs four steps, and any failure stops the deploy:
 
 1. `astro build` renders every page to static HTML, with all CSS inlined.
-2. `scripts/finish.mjs` adds forwarding pages for addresses from my previous journal, and section links on journal headings.
+2. `scripts/finish.mjs` adds forwarding pages for addresses from my previous journal, section links on journal headings, and each page's Content Security Policy.
 3. `scripts/stamp-sizes.mjs` measures each page (compressed size, estimated CO2 per visit, reading grade) and writes the figures into its footer and the colophon.
-4. `scripts/verify.mjs` validates the HTML of every page, checks every internal link and image, and enforces the size budgets: 14 KB per page, 60 KB per image, 2 KB per inline script.
+4. `scripts/verify.mjs` validates the HTML of every page, checks every internal link and image, checks that each page's security policy matches its scripts, and enforces the size budgets: 14 KB per page, 60 KB per image, 2 KB per inline script.
 
 ## Where things live
 

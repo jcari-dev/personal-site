@@ -1,10 +1,12 @@
 // Runs after `astro build` and stamp-sizes.mjs. Fails the build (exit 1) if any page has invalid
-// HTML, a broken internal link, or goes over its size budget, so the footer's "Valid HTML: 0 errors",
-// the colophon's "Broken links: 0" and the size claims can never be false.
+// HTML, a broken internal link, a missing or out-of-date Content Security Policy, or goes over its
+// size budget, so the footer's "Valid HTML: 0 errors", the colophon's "Broken links: 0" and the size
+// claims can never be false.
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { HtmlValidate } from 'html-validate';
+import { META, policyFor } from './csp.mjs';
 
 // Budgets. Pages: 14 KB gzip-compressed (as GitHub Pages serves them), about what a server sends
 // in its first round trip, so every page's text and styles arrive at once. Images under /_astro/:
@@ -45,7 +47,7 @@ async function resolves(url) {
   return (await exists(base)) && (await stat(base)).isFile() || (await exists(join(base, 'index.html')));
 }
 
-let htmlErrors = 0, broken = 0, pages = 0, links = 0, overBudget = 0, largest = 0;
+let htmlErrors = 0, broken = 0, cspErrors = 0, pages = 0, links = 0, overBudget = 0, largest = 0;
 for await (const file of htmlFiles(DIST)) {
   pages++;
   const name = relative(DIST, file).split(sep).join('/');
@@ -69,6 +71,15 @@ for await (const file of htmlFiles(DIST)) {
   for (const [marker] of html.matchAll(/__[A-Z][A-Z0-9_]*__/g)) {
     htmlErrors++;
     console.error(`  unstamped     ${name}  ${marker}`);
+  }
+
+  // Exactly one policy, ahead of every script, allowing exactly this page's inline scripts.
+  // A script changed after finish.mjs wrote the policy would otherwise be blocked in the browser.
+  const policies = [...html.matchAll(META)];
+  const firstScript = html.search(/<script[\s>]/);
+  if (policies.length !== 1 || (firstScript >= 0 && policies[0].index > firstScript) || policies[0][1] !== policyFor(html)) {
+    cspErrors++;
+    console.error(`  CSP           ${name}  missing, misplaced or out of date`);
   }
 
   for (const [, url] of html.matchAll(/\s(?:href|src|srcset)="(\/[^"\s,]*)/g)) {
@@ -95,5 +106,5 @@ if (await exists(join(DIST, '_astro'))) {
   }
 }
 
-console.log(`verify: ${pages} pages · ${links} internal links · ${htmlErrors} HTML errors · ${broken} broken links · ${overBudget} over budget (fullest page at ${Math.round(largest * 100)}% of its budget, ${images} images checked)`);
-if (htmlErrors || broken || overBudget) process.exit(1);
+console.log(`verify: ${pages} pages · ${links} internal links · ${htmlErrors} HTML errors · ${broken} broken links · ${cspErrors} CSP errors · ${overBudget} over budget (fullest page at ${Math.round(largest * 100)}% of its budget, ${images} images checked)`);
+if (htmlErrors || broken || cspErrors || overBudget) process.exit(1);

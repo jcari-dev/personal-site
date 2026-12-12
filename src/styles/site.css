@@ -114,8 +114,8 @@ dd .copy { margin-left: .5rem; padding-block: .3rem; }
 .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .tags a { display: inline-block; font: .8rem/1 var(--mono); padding: .55rem .75rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; }
 .tags a:hover { border-color: var(--hi); }
-/* The tick is decoration: the second value gives screen readers empty alt text for it. */
-.tags a::before { content: "✓ "; content: "✓ " / ""; color: var(--hi); font-weight: 700; }
+/* The dot is decoration: the second value gives screen readers empty alt text for it. */
+.tags a::before { content: "• "; content: "• " / ""; color: var(--hi); font-weight: 700; }
 .more { margin-top: 1rem; }
 
 /* Now building: the robot, right under the hero */

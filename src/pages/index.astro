@@ -18,19 +18,19 @@ const day = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-US'
 const latest = robot.log[0];
 const person = {
   '@context': 'https://schema.org', '@type': 'Person', name: 'Jorge Caridad', jobTitle: 'Software Engineer',
-  url: 'https://jorgecaridad.dev/', homeLocation: { '@type': 'Place', name: 'Lowell, Massachusetts' },
+  url: 'https://jorgecaridad.dev/', homeLocation: { '@type': 'Place', name: 'Greater Boston, Massachusetts' },
   knowsLanguage: ['en', 'es'], sameAs: [links.github, links.linkedin],
 };
 ---
 <Shell
   title="Jorge Caridad: Software Engineer"
-  description="Jorge Caridad is a full-stack software engineer in Lowell, Massachusetts, working in Python, Django, SQL and JavaScript, from the database to the browser."
+  description="Jorge Caridad is a full-stack software engineer in Greater Boston, working in Python, Django, SQL and JavaScript, from the database to the browser."
   current="home"
   jsonld={person}
 >
   <section class="hero" aria-labelledby="name">
     <h1 id="name">Jorge Caridad</h1>
-    <p class="role">Full-stack software engineer · <b>Python</b>, <b>Django</b>, <b>SQL</b> &amp; <b>JavaScript</b> · Lowell, MA, open to remote</p>
+    <p class="role">Full-stack software engineer · <b>Python</b>, <b>Django</b>, <b>SQL</b> &amp; <b>JavaScript</b> · Greater Boston, open to remote</p>
     <p class="value">I cut a 23-hour data job to under 2 hours.</p>
     <ul class="proof" role="list" aria-label="Proof points">
       <li><b>100+</b> staff used my tools daily, <a href="/about/#experience">at Ambri</a></li>

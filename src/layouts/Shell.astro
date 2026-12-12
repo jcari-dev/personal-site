@@ -39,7 +39,7 @@ const nav = [
     <main id="main" tabindex="-1"><slot /></main>
     <Spec figures={figures} scores={scores} />
   </div>
-  {/* Copy buttons: one after each [data-copy] link (the email) and one on each code block.
+  {/* Copy buttons: one on each code block.
       Only where the clipboard is available; a hidden live region announces "Copied". */}
-  <script is:inline>(function(){var c=navigator.clipboard;if(!c)return;var l=document.createElement('span');l.className='sr-only';l.setAttribute('aria-live','polite');document.body.append(l);function add(el,get,label){var b=document.createElement('button');b.type='button';b.className='copy';b.textContent=label;b.onclick=function(){c.writeText(get()).then(function(){b.textContent=l.textContent='Copied';setTimeout(function(){b.textContent=label;l.textContent=''},2000)})};el.after(b)}document.querySelectorAll('[data-copy]').forEach(function(a){add(a,function(){return a.dataset.copy},'Copy email')});document.querySelectorAll('.prose pre').forEach(function(p){var w=document.createElement('div');w.className='code';p.before(w);w.append(p);add(p,function(){return p.innerText},'Copy')})})();</script>
+  <script is:inline>(function(){var c=navigator.clipboard;if(!c)return;var l=document.createElement('span');l.className='sr-only';l.setAttribute('aria-live','polite');document.body.append(l);function add(el,get,label){var b=document.createElement('button');b.type='button';b.className='copy';b.textContent=label;b.onclick=function(){c.writeText(get()).then(function(){b.textContent=l.textContent='Copied';setTimeout(function(){b.textContent=label;l.textContent=''},2000)})};el.after(b)}document.querySelectorAll('.prose pre').forEach(function(p){var w=document.createElement('div');w.className='code';p.before(w);w.append(p);add(p,function(){return p.innerText},'Copy')})})();</script>
 </Site>

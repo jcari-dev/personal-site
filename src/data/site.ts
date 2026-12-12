@@ -157,8 +157,7 @@ export const writing = [
 // One wording for every spot, kept here.
 export const privateWork = {
   text: 'The projects here are the public ones. I build a lot more in private.',
-  ask: 'Ask me what I’ve been up to lately',
-  subject: 'What have you been up to lately?',
+  ask: 'Ask me about it on LinkedIn',
 };
 
 // The "Built for everyone" tags on the home page. Each claim is checked by the build or by a
@@ -172,7 +171,7 @@ export const builtFor = [
   { label: 'Print', href: '/colophon/#printable' },
   { label: 'Works without JavaScript', href: '/colophon/#fast' },
   { label: '0 trackers', href: '/colophon/#private' },
-  { label: 'Pages under 14 KB', href: '/colophon/#fast' },
+  { label: 'Fast on slow connections', href: '/colophon/#fast' },
 ];
 
 export const links = {
@@ -183,7 +182,7 @@ export const links = {
 
 // Experience for the About page, newest first. The section is hidden while the list is empty.
 export const experience: { when: string; what: string; where?: string; before?: string; note?: string }[] = [
-  { when: 'Jan 2026 – now', what: 'Associate Banker I', where: 'TD Bank, Lowell, MA', before: 'Teller I, Jan – Aug 2026',
+  { when: 'Jan 2026 – now', what: 'Associate Banker I', where: 'TD Bank, Greater Boston, MA', before: 'Teller I, Jan – Aug 2026',
     note: 'I resolve customers’ account and transaction issues in English and Spanish, under strict security and compliance rules. I also volunteer as a financial educator at community events.' },
   { when: 'Mar 2022 – Nov 2023', what: 'Database Software Engineer', where: 'Ambri Inc., Marlborough, MA',
     note: 'Built internal Django and MySQL tools used daily by 100+ staff. Ported 6,000+ lines of R to Python, cutting a 23-hour run to under 2 hours, and reworked seven MySQL databases (~3 TB) for up to 70% faster reports. Worked through 300+ GitHub issues.' },

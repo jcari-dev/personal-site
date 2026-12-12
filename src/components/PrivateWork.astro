@@ -1,11 +1,11 @@
 ---
 // "I build a lot more in private": a short line (top of the home page) or a box with a button (after
-// the project lists). The link opens an email with the subject filled in. Wording lives in site.ts.
+// the project lists). The link opens LinkedIn: no email address is published on the site. Wording lives in site.ts.
 import { links, privateWork } from '../data/site';
 
 interface Props { box?: boolean }
 const { box = false } = Astro.props;
-const mail = `mailto:${links.email}?subject=${encodeURIComponent(privateWork.subject)}`;
+const mail = links.linkedin;
 ---
 {box ? (
   <aside class="private-box" aria-labelledby="private-h">

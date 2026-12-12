@@ -179,7 +179,6 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/jorge-caridad',
   github: 'https://github.com/jcari-dev',
   // Public contact address.
-  email: 'hello@jorgecaridad.dev',
 };
 
 // Experience for the About page, newest first. The section is hidden while the list is empty.

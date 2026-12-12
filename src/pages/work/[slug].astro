@@ -15,7 +15,7 @@ export function getStaticPaths() {
 const { page } = Astro.props as { page: ProjectPage };
 const p = featured.find((f) => f.name === page.name);
 if (!p) throw new Error(`projects.ts: no featured project is named "${page.name}"`);
-const ask = page.ask && `mailto:${links.email}?subject=${encodeURIComponent(page.ask)}`;
+const ask = page.ask && links.linkedin;
 const [first, ...more] = page.pics;
 let n = 1;
 ---

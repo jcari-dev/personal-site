@@ -11,9 +11,9 @@ const mail = links.linkedin;
 {box ? (
   <aside class="private-box" aria-labelledby="private-h">
     <h2 id="private-h">More, in private</h2>
-    <p>{privateWork.text}</p>
+    <p>{privateWork.text} {privateWork.claim}</p>
     <p class="cta"><a class="primary" href={mail}><BrandIcon href={mail} />{privateWork.ask}</a></p>
   </aside>
 ) : (
-  <p class="private">{privateWork.text} <a href={mail}>{privateWork.ask}.</a></p>
+  <p class="private">{privateWork.text} <strong>{privateWork.claim}</strong> <a href={mail}>{privateWork.ask}.</a></p>
 )}

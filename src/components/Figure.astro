@@ -24,8 +24,9 @@ const { src, dark, alt, n, caption, narrow = false, cad = false, cell = false, p
 // The full-size copy is AVIF, capped at 1600 px wide (1000 px for tall photos), to keep every image
 // under the 60 KB budget that verify.mjs enforces. Quality: 45 for tall photos, 50 for CAD renders and
 // drawings (flat colours compress well, with no visible loss at 100% zoom), 70 otherwise.
-// The in-page copies: 50 for CAD, 55 for tall photos, 60 otherwise.
-const quality = cad ? 50 : narrow ? 55 : 60;
+// The in-page copies: 50 for CAD (40 in a gallery grid, where they show small: 24% lighter, with
+// labels still sharp; 32 blurred them), 55 for tall photos, 60 otherwise.
+const quality = cad ? (cell ? 40 : 50) : narrow ? 55 : 60;
 const full = await getImage({ src, format: 'avif', quality: cad ? 50 : narrow ? 45 : 70, width: Math.min(src.width, narrow ? 1000 : 1600) });
 const widths = (narrow ? [320, 480, 560, 640] : cell ? [360, 560, 720, 1000] : [480, 720, 1000, src.width]).filter((w, i, a) => w <= src.width && a.indexOf(w) === i);
 // Phones: the column is the screen minus the page's 1.25rem side padding.

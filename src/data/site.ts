@@ -64,7 +64,8 @@ export const robot = {
     { date: '2026-11-23', text: 'Wrote SKR Control, a Python desktop app that drives all four motors from the SKR Pico motor board.', pic: 'app' },
     { date: '2026-11-20', text: 'Claw v0.3: a servo turns one gear between two racks, so two hook fingers close on a piece’s neck. Modeled in Python as printable parts.', pic: 'claw' },
     { date: '2026-11-15', text: 'Chose an XY gantry over a robot arm: every square gets the same accuracy, and each square is just an X and a Y.' },
-    { date: '2026-11-15', text: 'Designed the sensor board in KiCad and made printable test pieces for finding the right magnet depth.' },
+    { date: '2026-11-15', text: 'Sensor board v0.2.1: a pull-down resistor so a broken sensor reads zero. Made printable test pieces for finding the right magnet depth.' },
+    { date: '2026-11-11', text: 'Designed my first circuit board, the sensor board, in KiCad, and got a factory quote: $17.20 for 10 bare boards.' },
   ] as { date: string; text: string; pic?: 'app' | 'claw' }[],
 };
 
@@ -156,7 +157,8 @@ export const writing = [
 // Shown at the top of the home page and after the project lists on the home and Work pages.
 // One wording for every spot, kept here.
 export const privateWork = {
-  text: 'The projects here are the public ones. I build a lot more in private.',
+  text: 'The projects here are the public ones.',
+  claim: 'I build a lot more in private.', // bold in the line at the top of the home page
   ask: 'Ask me about it on LinkedIn',
 };
 

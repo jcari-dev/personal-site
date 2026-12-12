@@ -1,0 +1,207 @@
+---
+title: "My robot needed 64 eyes: my first circuit board"
+description: "Three plain files tell a factory what to build, which parts to use and exactly where each one goes. How I went from 192 hand-soldered wires to a circuit board a machine can make."
+topic: Hardware
+date: 2026-11-11
+strike: { from: "10 errors", to: "0 errors" }
+images: 9
+share:
+  src: /share/my-first-circuit-board.jpg
+  alt: "The mess: 64 chessboard sensors with 192 tangled wires to a controller. An arrow points to the fix: four circuit boards with four cables."
+---
+import Figure from '../../components/Figure.astro';
+import need from '../../assets/journal/pcb/sensors-to-wire.png';
+import byHand from '../../assets/journal/pcb/by-hand.png';
+import fourBoards from '../../assets/journal/pcb/four-boards.png';
+import board3d from '../../assets/journal/pcb/board-3d.png';
+import closeup from '../../assets/journal/pcb/closeup.png';
+import layers from '../../assets/journal/pcb/gerber-layers.png';
+import where from '../../assets/journal/pcb/what-goes-where.png';
+import magnets from '../../assets/journal/pcb/magnets.png';
+import sketch from '../../assets/journal/pcb/sketch-to-board.png';
+
+My chess robot, the [Checkmate Claw](/work/checkmate-claw/), plays on a real chessboard. Before it can move a piece, it has to know where every piece is. So each piece hides a small magnet, and under every square sits a magnet sensor that feels it.
+
+<Figure
+  n={1}
+  src={need}
+  cad
+  narrow
+  alt="The challenge: a chessboard from above with a small sensor in the middle of each of its 64 squares, and a controller below it, not connected yet"
+  caption="64 squares, 64 sensors, and each one has to reach the controller."
+/>
+
+Each sensor has three legs: power, ground and signal. Every leg needs its own path to the controller. So how do you connect them all?
+
+## Two ways to wire 64 sensors
+
+**The way I knew: by hand.** That’s **192 wires**, every one cut, stripped and soldered with a hot iron while flux fumes rise off each joint, so you need a fan and an open window. Then all 192 have to fit under a chessboard without one coming loose. One loose wire and a square goes blind, and good luck finding which one.
+
+<Figure
+  n={2}
+  src={byHand}
+  cad
+  narrow
+  alt="The mess: the same chessboard with 192 tangled wires running from the sensors down to the controller"
+  caption="By hand: one wire per sensor leg, 192 wires. An illustration."
+/>
+
+**The better way: a circuit board.** <mark>Copper is printed exactly where each wire would go, a machine solders the parts on, and four boards need just four cables.</mark>
+
+<Figure
+  n={3}
+  src={fourBoards}
+  cad
+  narrow
+  alt="The fix: the same chessboard covered by four green circuit boards, each with one cable to the controller"
+  caption="Four circuit boards, four cables. An illustration."
+/>
+
+## The problem
+
+**I had never made a circuit board. I had no idea how to make one, or how to order one.**
+
+One evening later, a factory had quoted me **10 boards for $17.20**. Here’s everything I learned on the way.
+
+## Meet the board: 16 sensors
+
+<Figure
+  n={4}
+  src={board3d}
+  cad
+  alt="A 3D render of a square green circuit board with 16 small sensors in a grid, a few chips in the middle and a white plug on the bottom edge"
+  caption="Sensor board v0.2.1, rendered by KiCad from the real design files: 117 mm square, two copper layers."
+/>
+
+Each board covers a 4 × 4 corner of the chessboard. Four boards cover all 64 squares, two more sit under the graveyard where captured pieces wait, and one is a spare. **Seven boards, one design.**
+
+<Figure
+  n={5}
+  src={closeup}
+  cad
+  alt="A close-up render of the middle of the board, with labels on each part: a magnet sensor, a 16-way switch, an STM32 chip, a power chip, a capacitor and a pull-down resistor"
+  caption="The middle of the board, up close."
+/>
+
+- **Magnet sensor:** its output changes with the field above it.
+- **16-way switch:** connects one sensor at a time, so 16 sensors share one input.
+- **The brain (STM32):** a tiny computer that reads all 16 and sends the results down the cable.
+- **Power chip:** turns 5 V from the cable into the 3.3 V the chips need.
+- **Capacitors:** tiny buckets of charge that smooth the power, one beside every sensor and chip.
+
+## A website builds it for you
+
+[JLCPCB](https://jlcpcb.com/) is a circuit board factory you run from your browser. It makes the bare board, gets the parts from its own store, and a machine solders them on. The price updates as you change options, and before you pay, <mark>it checks your parts list against its shelves</mark>. **I solder nothing.** The boards arrive ready to plug in.
+
+## Three files tell the machine everything
+
+This blew my mind <span aria-hidden="true">🤯</span> <mark>The whole board, every part and every millimetre, is three kinds of plain files.</mark>
+
+**1. Gerbers: what the board is.** One file per layer, like the colour plates of a printed poster. KiCad exports all 11 at once.
+
+<Figure
+  n={6}
+  src={layers}
+  cad
+  alt="Six panels, one per layer: top copper, bottom copper, solder mask, silkscreen, paste stencil, holes and outline"
+  caption="The layers inside the Gerber zip. In the copper layers, colour is copper and white is where it was removed."
+/>
+
+**2. BOM: which part.** Each row is a part, every spot it goes, and its catalog number. Real rows from my file:
+
+```text
+Comment,Designator,Footprint,LCSC Part #
+DRV5055A4QDBZR,"H1,H2,H3,H4,H5,H6,H7,H8,H9,H10,H11,H12,H13,H14,H15,H16",SOT-23-3,C266123
+STM32G030F6P6TR,U2,TSSOP-20_4.4x6.5mm_P0.65mm,C529330
+```
+
+**3. CPL: exactly where.** Each row is a part’s centre in millimetres, its side of the board, and how far to turn it.
+
+```text
+Designator,Mid X,Mid Y,Layer,Rotation
+H7,73.1875mm,-73.1875mm,Top,0.0
+R1,53.9060mm,-61.7500mm,Top,90.0
+```
+
+<Figure
+  n={7}
+  src={where}
+  cad
+  alt="The board from above: all 16 sensors circled in orange for one BOM row, and sensor H7 circled in blue, 73.19 mm across and 73.19 mm down, for one CPL row"
+  caption="The BOM says which part goes on all 16 orange spots. The CPL says H7 goes exactly at the blue one."
+/>
+
+<mark>Change one number in the CPL and the machine puts that part somewhere else.</mark> That’s the whole trick.
+
+## How I ordered it
+
+1. **Draw it and check it.** [KiCad](https://www.kicad.org/) is free, and its design-rule check is a spell-checker for copper. My first run found **10 errors**: a capacitor overlapping the power chip, two plug pads too close to the edge, seven pads joined to ground by one thin spoke instead of two. One re-route later: **zero**.
+2. **Get a price first.** JLCPCB’s Instant Quote needs no file: 2 layers, 117 × 117 mm, 10 boards, $17.20. My outline-only test upload looked so empty I was sure the site was broken. It wasn’t.
+3. **Upload the files.** The Gerber zip, then assembly on (top side, 7 boards), then the BOM and the CPL.
+4. **Check the parts.** Every part matched. Two were short. More on that below.
+5. **Check the preview and pay.** The last screen shows every part on the board, so you can catch one turned the wrong way. I’m not there yet.
+
+## Plot twist: the parts weren’t there
+
+Here’s what nobody tells you. Designing the board is only half the job. The factory can only build it with parts that are on its shelves today. Most days, they are. That night, they weren’t:
+
+<div class="stock">
+  <p><span class="meta">Magnet sensors</span><b>112</b> needed, <b class="out">14</b> in stock</p>
+  <p><span class="meta">The brain chip</span><b>7</b> needed, <b class="out">0</b> in stock</p>
+</div>
+
+Without those parts, my board was just green fiberglass with empty pads. I could wait and hope, or find a part that does the same job.
+
+I learned to read a part number like a sentence. In **DRV5055A4QDBZR**, DRV5055 is the family, A4 is the sensitivity, DBZ is the tiny three-legged package my pads fit, and R means it comes on a reel.
+
+- **The easy swap:** the chip became the same chip on tape and reel (the TR at the end). Same pins, same code, 11,000 in stock.
+- **The swap that changed the software:** the A3 sensor became the A4. Same pins, but it reacts half as strongly, so every number the software sees changes.
+- **The happy accident:** the pawn’s magnet reads about 71 mT, nearly the A3’s whole range (about ±85 mT). The A4 handles about ±169 mT. <mark>Running out of stock pushed me to the better part.</mark> <span aria-hidden="true">🎉</span>
+
+<Figure
+  n={8}
+  src={magnets}
+  cad
+  alt="A to-scale side cut through six chess pieces showing each magnet’s height above its sensor, and a bar chart of predicted readings, from 662 for the pawn down to 52 for the king"
+  caption="Each magnet’s height above its sensor, and what the A4 should read. Even the king stands well clear of an empty square (0). A physics estimate, not yet measured."
+/>
+
+The lesson I didn’t expect: <mark>similar isn’t the same.</mark> A lookalike part can fit the same pads and still mean new code: different pins, different libraries, maybe different tools. And stock changes daily, so check again right before ordering.
+
+## How the price stayed low
+
+<mark>Most of the price is decided while designing, not at checkout.</mark>
+
+- **One design for all seven boards:** one setup fee, one stencil, one firmware.
+- **Basic parts:** they’re already loaded on the machines. Extended parts cost about $3 per kind. Mine has four kinds; the other 26 parts are basic.
+- **One side only:** the cheaper assembly solders the top only, so every part sits on top.
+- **Traces are free:** like pricing paper before you print. Only very thin lines or tiny holes cost extra.
+
+| Item | Price | Source |
+|---|---|---|
+| 10 bare boards | $17.20 | quoted |
+| Shipping, default | $31.69 | quoted |
+| Assembly of 7, parts included | about $105–110 | estimate |
+| **Total** | **about $155–165** | estimate |
+
+Yes, shipping cost more than the boards. <span aria-hidden="true">😅</span>
+
+## From sketch to board
+
+<Figure
+  n={9}
+  src={sketch}
+  cad
+  alt="The flat first sketch of the board next to the routed board with its copper traces"
+  caption="From the first sketch to the routed board."
+/>
+
+- **v0.1:** a sketch that sent tiny signals down 50 cm of cable beside noisy motors.
+- **v0.2:** each board got its own chip, sending numbers with a checksum so garbled messages get caught.
+- **v0.2.1:** one resistor smaller than a grain of rice. Without it, a dead sensor copies its neighbour, like a TV frozen on the last channel. With it, a dead sensor reads zero, and the robot says which square is broken.
+
+## Why I haven’t pressed Order yet
+
+<mark>Firmware bugs are free to fix. Copper mistakes are not.</mark> So first: a cheap test to find how deep the magnets should sit, and every chip’s pins checked against its datasheet.
+
+A circuit board is three kinds of files and a web form, not a secret. The tools are free, and you see the price before you spend a cent.

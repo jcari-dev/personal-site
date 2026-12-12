@@ -3,7 +3,7 @@ import Shell from '../layouts/Shell.astro';
 import Anchor from '../components/Anchor.astro';
 import PrivateWork from '../components/PrivateWork.astro';
 import { featured, timeline, links } from '../data/site';
-import { pageFor } from '../data/projects';
+import { pageFor, glide } from '../data/projects';
 ---
 <Shell title="Work: Jorge Caridad" description="Projects by Jorge Caridad since 2021: a chess-playing robot in progress, a Python package, a Chrome extension with 1,000+ users and more." current="work">
   <header class="page-head">
@@ -17,7 +17,7 @@ import { pageFor } from '../data/projects';
     <ul class="items" role="list">
       {featured.map((p) => (
         <li>
-          <h3>{(pageFor(p.name) ?? p.href) ? <a href={pageFor(p.name) ?? p.href}>{p.name}</a> : p.name}</h3>
+          <h3>{(pageFor(p.name) ?? p.href) ? <a href={pageFor(p.name) ?? p.href} {...glide(pageFor(p.name) ?? p.href)}>{p.name}</a> : p.name}</h3>
           <p><b>Problem:</b> {p.problem} <b>Built:</b> {p.built}</p>
           {p.proof && <p><b>Result:</b> {p.proof}</p>}
           <p class="meta">{p.kind} · <span class="status">{p.status}</span></p>

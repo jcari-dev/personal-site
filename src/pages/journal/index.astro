@@ -12,7 +12,7 @@ const posts = (await entries()).reverse();
   <ol class="items" role="list" reversed>
     {posts.map((p) => (
       <li>
-        <p class="meta">Entry {roman(p.n)} · <time datetime={p.data.date.toISOString().slice(0, 10)}>{longDate(p.data.date)}</time> · {readingTime(p.body)} min read</p>
+        <p class="meta"><b class="topic">{p.data.topic}</b> · Entry {roman(p.n)} · <time datetime={p.data.date.toISOString().slice(0, 10)}>{longDate(p.data.date)}</time> · {readingTime(p.body)} min read</p>
         <h2 class="entry-title"><a href={`/journal/${p.id}/`}>{p.data.title}</a></h2>
         {p.data.strike && <p class="entry-strike"><del>{p.data.strike.from}</del> → <ins>{p.data.strike.to}</ins></p>}
         <p>{p.data.description}</p>
@@ -24,5 +24,6 @@ const posts = (await entries()).reverse();
 <style>
   .entry-title { font-size: 1.3rem; margin: .3rem 0 .4rem; }
   .entry-title a { text-decoration-thickness: 1px; }
+  .topic { color: var(--hi); }
   .entry-strike { font-weight: 700; font-size: 1.15rem; color: var(--ink) !important; margin-bottom: .3rem; }
 </style>

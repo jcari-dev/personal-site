@@ -13,6 +13,8 @@ import { META, policyFor } from './csp.mjs';
 // 60 KB each. Inline scripts: 2 KB each, before compression.
 const KB = 1024;
 const PAGE_BUDGET = 14 * KB, IMAGE_BUDGET = 60 * KB, SCRIPT_BUDGET = 2 * KB;
+// Share pictures (public/share/) are fetched only by LinkedIn and other link previewers, never by visitors.
+const SHARE_BUDGET = 120 * KB;
 const gz = (s) => gzipSync(Buffer.from(s), { level: 9 }).length;
 const SCRIPT = /<script(?![^>]*type="(?:application\/ld\+json|speculationrules)")[^>]*>([\s\S]*?)<\/script>/g;
 
@@ -87,6 +89,11 @@ for await (const file of htmlFiles(DIST)) {
     links++;
     if (!(await resolves(url))) { broken++; console.error(`  broken link   ${name} → ${url}`); }
   }
+  // The share picture must exist on this site.
+  for (const [, url] of html.matchAll(/property="og:image" content="https:\/\/jorgecaridad\.dev(\/[^"]*)"/g)) {
+    links++;
+    if (!(await resolves(url))) { broken++; console.error(`  broken link   ${name} → ${url} (share picture)`); }
+  }
 }
 
 // Images under /_astro/ (built by astro:assets) must each stay within the image budget.
@@ -103,6 +110,13 @@ if (await exists(join(DIST, '_astro'))) {
     images++;
     const size = (await stat(file)).size;
     if (size > IMAGE_BUDGET) { overBudget++; console.error(`  over budget   ${relative(DIST, file).split(sep).join('/')}  ${size} B > ${IMAGE_BUDGET} B`); }
+  }
+}
+if (await exists(join(DIST, 'share'))) {
+  for await (const file of assetFiles(join(DIST, 'share'))) {
+    images++;
+    const size = (await stat(file)).size;
+    if (size > SHARE_BUDGET) { overBudget++; console.error(`  over budget   ${relative(DIST, file).split(sep).join('/')}  ${size} B > ${SHARE_BUDGET} B (share picture)`); }
   }
 }
 

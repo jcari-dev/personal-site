@@ -1,6 +1,6 @@
 ---
 // Every page: head, header with navigation and theme picker, main, spec footer.
-// Two small inline scripts are optional extras: every page works the same with scripts off.
+// Three small inline scripts are optional extras: every page works the same with scripts off.
 // Inline, so each page is still one download; the footer reports their measured size, and
 // verify.mjs fails the build if either passes 2 KB.
 import Site from './Site.astro';
@@ -16,15 +16,17 @@ interface Props {
   current?: 'home' | 'work' | 'writing' | 'about' | 'other';
   figures?: number;
   scores?: boolean;
+  jump?: { href: string; label: string };
+  image?: { src: string; alt: string }; // the share picture (see Site.astro)
 }
-const { title, description, type, jsonld, current = 'other', figures, scores = true } = Astro.props;
+const { title, description, type, jsonld, current = 'other', figures, scores = true, jump, image } = Astro.props;
 const nav = [
   { href: '/work/', label: 'Work', key: 'work' },
   { href: '/journal/', label: 'Writing', key: 'writing' },
   { href: '/about/', label: 'About', key: 'about' },
 ];
 ---
-<Site title={title} description={description} type={type} jsonld={jsonld}>
+<Site title={title} description={description} type={type} jsonld={jsonld} jump={jump} image={image}>
   <div class="wrap">
     <header class="bar">
       {current !== 'home' && <a href="/" class="home">Jorge Caridad</a>}
@@ -32,13 +34,19 @@ const nav = [
         {nav.map((n) => <a href={n.href} aria-current={current === n.key ? 'page' : undefined}>{n.label}</a>)}
       </nav>
       <Options />
-      {/* Remembers the theme picked above, across pages and visits. Runs before the page is
+      {/* Remembers the theme and the Reduce motion box above, across pages and visits, and with the box
+          ticked skips the fade or glide when leaving and entering a page. Runs before the page is
           drawn, so a saved dark theme never flashes light. */}
-      <script is:inline>try{var t=localStorage.getItem('theme'),r=t&&document.getElementById(t);if(r)r.checked=true;document.addEventListener('change',function(e){if(e.target.name==='theme')localStorage.setItem('theme',e.target.id)})}catch(e){}</script>
+      <script is:inline>try{var t=localStorage.getItem('theme'),r=t&&document.getElementById(t),m=document.getElementById('m-off');if(r)r.checked=true;if(m&&localStorage.getItem('motion')==='off')m.checked=true;document.addEventListener('change',function(e){if(e.target.name==='theme')localStorage.setItem('theme',e.target.id);if(e.target===m)localStorage.setItem('motion',m.checked?'off':'on')});var s=function(e){if(e.viewTransition&&m&&m.checked)e.viewTransition.skipTransition()};addEventListener('pageswap',s);addEventListener('pagereveal',s)}catch(e){}</script>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
     <Spec figures={figures} scores={scores} />
   </div>
+  {/* Keyboard: the theme menu closes with Esc (focus goes back to its button), when focus leaves it,
+      or on a click outside. ← → move along the top menu, ↓ there goes to the page's first list item,
+      and ↓ on the theme button opens it. ↑ ↓ on a link in a list move to the previous or next item,
+      across lists; past the ends the arrows scroll as usual. Modified keys are left alone. */}
+  <script is:inline>(function(){var d=document,o=d.querySelector('details.opts'),s=o&&o.querySelector('summary');if(o){o.addEventListener('keydown',function(e){if(e.key==='Escape'&&o.open){o.open=false;s.focus()}});o.addEventListener('focusout',function(e){if(o.open&&e.relatedTarget&&!o.contains(e.relatedTarget))o.open=false});d.addEventListener('click',function(e){if(o.open&&!o.contains(e.target))o.open=false})}function items(){return[].slice.call(d.querySelectorAll('main li')).filter(function(l){return l.querySelector('a')})}d.addEventListener('keydown',function(e){if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented)return;var a=d.activeElement,k=e.key,t,l,i;if(!a||a.closest('.opts-panel'))return;if(a.closest('.bar')){if(k==='ArrowLeft'||k==='ArrowRight'){l=[].slice.call(d.querySelectorAll('.bar a,.bar summary'));i=l.indexOf(a);if(i>=0)t=l[(i+(k==='ArrowRight'?1:l.length-1))%l.length]}else if(k==='ArrowDown'&&a===s){o.open=true;t=o.querySelector('input:checked')}else if(k==='ArrowDown'){l=items()[0];t=l&&l.querySelector('a')}}else if((k==='ArrowDown'||k==='ArrowUp')&&a.tagName==='A'&&a.closest('main li')){l=items();i=l.indexOf(a.closest('li'));l=l[i+(k==='ArrowDown'?1:-1)];t=l&&l.querySelector('a')}if(t){e.preventDefault();t.focus()}})})();</script>
   {/* Copy buttons: one on each code block.
       Only where the clipboard is available; a hidden live region announces "Copied". */}
   <script is:inline>(function(){var c=navigator.clipboard;if(!c)return;var l=document.createElement('span');l.className='sr-only';l.setAttribute('aria-live','polite');document.body.append(l);function add(el,get,label){var b=document.createElement('button');b.type='button';b.className='copy';b.textContent=label;b.onclick=function(){c.writeText(get()).then(function(){b.textContent=l.textContent='Copied';setTimeout(function(){b.textContent=label;l.textContent=''},2000)})};el.after(b)}document.querySelectorAll('.prose pre').forEach(function(p){var w=document.createElement('div');w.className='code';p.before(w);w.append(p);add(p,function(){return p.innerText},'Copy')})})();</script>

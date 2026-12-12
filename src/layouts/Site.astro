@@ -7,8 +7,11 @@ interface Props {
   description: string;
   type?: 'website' | 'article';
   jsonld?: Record<string, unknown>;
+  jump?: { href: string; label: string }; // a second link in the keyboard card, after "Skip to content"
+  // The picture a shared link shows (LinkedIn and others): 1200 x 630, in public/share/. Without one, the card is text only.
+  image?: { src: string; alt: string };
 }
-const { title, description, type = 'website', jsonld } = Astro.props;
+const { title, description, type = 'website', jsonld, jump, image } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // No-blink navigation: prerender a same-site page when the visitor hovers its link
 // (or starts pressing it on touch). Declarative JSON, not a script; browsers skip it
@@ -21,6 +24,10 @@ const speculation = {
       { not: { href_matches: '/rss.xml' } },
     ] },
     eagerness: 'moderate',
+  }, {
+    // Instant clicks: the menu pages (about 10 KB each) are prerendered as soon as the page is idle.
+    urls: ['/work/', '/journal/', '/about/'].filter((u) => u !== Astro.url.pathname),
+    eagerness: 'eager',
   }],
 };
 ---
@@ -41,7 +48,11 @@ const speculation = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    {image && <meta property="og:image" content={new URL(image.src, Astro.site)} />}
+    {image && <meta property="og:image:width" content="1200" />}
+    {image && <meta property="og:image:height" content="630" />}
+    {image && <meta property="og:image:alt" content={image.alt} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
     <script type="speculationrules" set:html={JSON.stringify(speculation)} />
     <meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)" />
@@ -50,7 +61,23 @@ const speculation = {
     <style is:inline set:html={`@media print{@page{@top-left{content:${JSON.stringify(title)};font:8pt ui-sans-serif,system-ui,sans-serif;color:#555}}}`} />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to main content</a>
+    {/* Keyboard card: off screen until the first Tab lands on its links, so mouse and touch visitors
+        never see it. The key list is for sighted keyboard users; screen readers have their own keys,
+        so it is hidden from them and they hear only the links. */}
+    <div class="kbd">
+      <div aria-hidden="true">
+        <p class="kbd-t">Keyboard ready</p>
+        <dl>
+          <dt><kbd>Tab</kbd></dt><dd>next</dd>
+          <dt><kbd>Shift</kbd> + <kbd>Tab</kbd></dt><dd>back</dd>
+          <dt><kbd>Enter</kbd></dt><dd>open</dd>
+          <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>move through a list</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>move along the top menu</dd>
+          <dt><kbd>Esc</kbd></dt><dd>close the theme menu</dd>
+        </dl>
+      </div>
+      <p class="cta"><a class="primary" href="#main">Skip to content</a>{jump && <a href={jump.href}>{jump.label}</a>}</p>
+    </div>
     <slot />
   </body>
 </html>
@@ -59,8 +86,14 @@ const speculation = {
   *, *::before, *::after { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   @view-transition { navigation: auto; }
-  .skip { position: absolute; left: 1rem; top: 1rem; z-index: 10; background: #000; color: #fff; padding: .75rem 1rem; transform: translateY(-250%); }
-  .skip:focus { transform: none; }
+  .kbd { position: absolute; left: 1rem; top: 1rem; z-index: 30; width: min(22rem, calc(100vw - 2rem)); padding: 1rem 1.1rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-left: 3px solid var(--pen); border-radius: 8px; box-shadow: 0 14px 34px -14px rgb(0 0 0 / .4); font: 1rem/1.5 var(--sans); transform: translateY(calc(-100% - 3rem)); }
+  .kbd:focus-within { transform: none; }
+  .kbd-t { margin: 0 0 .6rem; font-weight: 700; }
+  .kbd dl { display: grid; grid-template-columns: auto 1fr; gap: .45rem .8rem; align-items: center; margin: 0 0 1rem; }
+  .kbd dt, .kbd dd { margin: 0; }
+  .kbd kbd { font: 600 .9rem/1 var(--mono); padding: .25rem .5rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--bg); color: var(--ink); }
+  .kbd .cta { margin: 0; }
+  @media print { .kbd { display: none; } }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   main:focus { outline: none; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } @view-transition { navigation: none; } }

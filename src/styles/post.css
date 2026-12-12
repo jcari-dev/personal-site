@@ -44,7 +44,7 @@ body:has(#t-hc:checked) .astro-code, body:has(#t-hc:checked) .astro-code span { 
 .fig .zoom { display: block; cursor: zoom-in; border-radius: 4px; }
 .fig .zoom:hover img { border-color: var(--pen); }
 .fig .hint { color: var(--soft); }
-.fig.narrow { max-width: 20rem; }
+.fig.narrow { max-width: 20rem; margin-inline: auto; }
 
 /* Turn the page */
 .turn { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
@@ -67,3 +67,9 @@ body:has(#t-hc:checked) .astro-code, body:has(#t-hc:checked) .astro-code span { 
   .fig .hint { display: none; }
   .fig img { filter: grayscale(1) opacity(.7); max-height: 2.2in; width: auto; max-width: 100%; border-color: #ccc; background: none; }
 }
+/* Big stock numbers in the circuit board post: needed vs in stock. */
+.stock { border-left: 4px solid var(--hi); padding: .3rem 0 .3rem 1rem; margin: 1.75rem 0; }
+.stock p { margin: .5rem 0; }
+.stock .meta { display: block; }
+.stock b { font-size: clamp(2rem, 7vw, 2.75rem); line-height: 1.1; font-weight: 750; letter-spacing: -.03em; }
+.stock .out { color: var(--hi); margin-left: .4rem; }

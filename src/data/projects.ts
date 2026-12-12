@@ -29,6 +29,13 @@ export const pageFor = (name: string) => {
   return page && `/work/${page.slug}/`;
 };
 
+// A project link and its page title share a view-transition name, so the name glides from the list into
+// the page heading. A name must be unique on a page: give it to one list per page (home and Work's Featured).
+export const glide = (href?: string) => {
+  const slug = href?.match(/^\/work\/([a-z0-9-]+)\/$/)?.[1];
+  return slug ? { class: 'glide', style: `view-transition-name: project-${slug}; view-transition-class: glide` } : {};
+};
+
 export const projectPages: ProjectPage[] = [
   {
     slug: 'pyworldatlas',

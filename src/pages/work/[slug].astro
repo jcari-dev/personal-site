@@ -8,7 +8,7 @@ import Anchor from '../../components/Anchor.astro';
 import BrandIcon from '../../components/BrandIcon.astro';
 import '../../styles/post.css';
 import { featured, links } from '../../data/site';
-import { projectPages, type ProjectPage } from '../../data/projects';
+import { projectPages, glide, type ProjectPage } from '../../data/projects';
 
 export function getStaticPaths() {
   return projectPages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
@@ -23,7 +23,7 @@ let n = 1;
 <Shell title={`${page.name}: Jorge Caridad`} description={page.lede} current="work" figures={page.pics.length}>
   <header class="page-head">
     <p class="kicker">Work · {p.kind} · {p.status}</p>
-    <h1>{page.name}</h1>
+    <h1 {...glide(`/work/${page.slug}/`)}>{page.name}</h1>
     <p class="lede">{page.lede}</p>
   </header>
 

@@ -23,12 +23,21 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.125rem/1
 a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 a:hover { text-decoration-color: var(--hi); text-decoration-thickness: 2px; }
 /* Links read as orange semibold text with no line; the line comes back on hover. Header links,
-   buttons, tags, heading anchors and the skip link keep their own look. Print keeps plain links. */
-@media screen {
-  a:not(.bar a, .cta a, .tags a, .anchor, .skip) { color: var(--hi); font-weight: 600; text-decoration: none; }
-  a:not(.bar a, .cta a, .tags a, .anchor, .skip):hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+   buttons, tags and heading anchors keep their own look. Print keeps plain links. */
+/* Page switches (turned on in Site.astro): pages cross-fade at the browser's quick default, and a
+   project's name glides from its list into the page title a little slower, so the eye can follow it
+   (see glide() in data/projects.ts). The title hugs its text so it scales evenly. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*.glide), ::view-transition-old(*.glide), ::view-transition-new(*.glide) { animation-duration: .4s; }
 }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+h1.glide { width: fit-content; }
+@media screen {
+  a:not(.bar a, .cta a, .tags a, .anchor) { color: var(--hi); font-weight: 600; text-decoration: none; }
+  a:not(.bar a, .cta a, .tags a, .anchor):hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+}
+/* Keyboard focus: an orange ring that follows each shape (round on pills, softly rounded on links). */
+:focus-visible { outline: 3px solid var(--hi); outline-offset: 3px; }
+:where(a):focus-visible { border-radius: 4px; }
 p { margin: 0; }
 .wrap { max-width: calc(64ch + 2.5rem); margin: 0 auto; padding-inline: 1.25rem; }
 
@@ -55,6 +64,8 @@ h3 { font: 600 1.125rem/1.3 var(--sans); margin: 0 0 .2rem; }
 del { color: var(--soft); font-weight: 400; text-decoration: line-through; text-decoration-color: var(--pen); text-decoration-thickness: .14em; white-space: nowrap; }
 ins { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: .14em; text-underline-offset: .14em; color: var(--ink); white-space: nowrap; }
 del, ins { text-decoration-skip-ink: none; } /* a pen stroke doesn't skip letters */
+/* Highlights in posts: bold orange text (7:1 or more against the page in light and dark). */
+mark { background: none; color: var(--hi); font-weight: 700; }
 
 /* Lists of things */
 .items { list-style: none; margin: 0; padding: 0; }

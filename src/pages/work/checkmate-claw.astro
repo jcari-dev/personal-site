@@ -8,6 +8,7 @@ import Figure from '../../components/Figure.astro';
 import Anchor from '../../components/Anchor.astro';
 import '../../styles/post.css';
 import { robot } from '../../data/site';
+import { glide } from '../../data/projects';
 import machine from '../../assets/robot/machine.webp';
 import claw from '../../assets/robot/claw.webp';
 import machineDark from '../../assets/robot/machine-dark.webp';
@@ -31,7 +32,7 @@ const design = [
   { src: dParts, alt: 'Nine blue 3D-printed parts, each labeled with its name and size', caption: 'The nine 3D-printed gantry parts, laid flat the way they print.' },
   { src: dCrash, alt: 'The whole gantry with its printed parts in place, and a labeled close-up of the carriages', caption: 'Every part in place. A CAD check at all eight corners of the claw’s travel found no collisions.' },
   { src: dClaw, alt: 'The claw taken apart into layers: ring, servo, saddle, gear, two racks, guide and two hook fingers', caption: 'Claw v0.3 taken apart: a servo turns a gear between two racks, closing two hook fingers.' },
-  { src: dPcb, alt: 'A square green circuit board with 16 small sensors in a grid and a few chips in the middle', caption: 'Sensor board v0.2.1, designed in KiCad: 16 magnet sensors, one per square. One design, built seven times: four under the board, two under the graveyard, one spare.' },
+  { src: dPcb, alt: 'A square green circuit board with 16 small sensors in a grid and a few chips in the middle', caption: 'Sensor board v0.2.1, designed in KiCad: 16 magnet sensors, one per square. One design for all seven boards: four under the board, two under the graveyard, one spare. Not ordered yet.' },
   { src: dPiece, alt: 'A pawn, a knight and a king cut in half, showing a magnet in each base and a sticker in each head', caption: 'Pieces cut in half: a magnet in the base for the board’s sensors, an NFC sticker in the head for the claw. Both are sealed in during a pause in the print.' },
 ];
 let n = 1;
@@ -41,7 +42,7 @@ const numbered = robot.log.map((e) => ({ ...e, fig: e.pic ? ++n : 0 }));
 <Shell title={`${robot.name}: Jorge Caridad`} description="Checkmate Claw, a robot in progress by Jorge Caridad: a claw machine that will make every move of an online chess game on a real board, on a livestream." current="work" figures={n}>
   <header class="page-head">
     <p class="kicker">Work · {robot.status} · started {robot.started}</p>
-    <h1>{robot.name}</h1>
+    <h1 {...glide(robot.href)}>{robot.name}</h1>
     <p class="lede">{robot.goal}</p>
   </header>
 
@@ -52,6 +53,7 @@ const numbered = robot.log.map((e) => ({ ...e, fig: e.pic ? ++n : 0 }));
   <div class="gallery">
     {gallery.map((d) => <Figure {...d} cad cell />)}
   </div>
+  <p class="cta"><a class="primary" href="/journal/my-first-circuit-board/">How I made the sensor board</a></p>
 
   <h2 id="how">How a move will work <Anchor id="how" /></h2>
   <ol class="steps">

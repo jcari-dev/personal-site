@@ -1,7 +1,7 @@
 /* --- Graphite: the site's design system ---
    Ink on paper with one warm accent. --pen marks underlines, notes and edits (it only has to
    stand out from the page); --hi is the same orange at full text contrast, for the numbers,
-   labels and the main button, with --on-hi as the text on it.
+   labels, links and the main button, with --on-hi as the text on it.
    Themes change colours only, never layout or fonts. */
 
 body {
@@ -22,6 +22,12 @@ body { --acc: var(--ink); --acc-ink: var(--bg); }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.125rem/1.5 var(--sans); }
 a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 a:hover { text-decoration-color: var(--hi); text-decoration-thickness: 2px; }
+/* Links read as orange semibold text with no line; the line comes back on hover. Header links,
+   buttons, tags, heading anchors and the skip link keep their own look. Print keeps plain links. */
+@media screen {
+  a:not(.bar a, .cta a, .tags a, .anchor, .skip) { color: var(--hi); font-weight: 600; text-decoration: none; }
+  a:not(.bar a, .cta a, .tags a, .anchor, .skip):hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+}
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 p { margin: 0; }
 .wrap { max-width: calc(64ch + 2.5rem); margin: 0 auto; padding-inline: 1.25rem; }
@@ -100,9 +106,12 @@ dd .copy { margin-left: .5rem; padding-block: .3rem; }
 .proof b { color: var(--hi); }
 .proof a { text-decoration-thickness: 1px; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
-.cta a { padding-block: .55rem; }
-.cta .primary { background: var(--hi); color: var(--on-hi); text-decoration: none; font-weight: 600; padding: .7rem 1.25rem; border-radius: 4px; }
-.cta .primary:hover { color: var(--bg); background: var(--ink); }
+/* Buttons are pills: the first is filled, the rest outlined. LinkedIn and GitHub ones carry the logo. */
+.cta a { display: inline-flex; align-items: center; gap: .55rem; padding: .65rem 1.3rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none; }
+.cta a:hover { border-color: var(--hi); }
+.cta .primary { background: var(--hi); border-color: var(--hi); color: var(--on-hi); }
+.cta .primary:hover { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+.cta svg { width: 1.1em; height: 1.1em; flex: none; fill: currentColor; }
 .private { margin: -.75rem 0 1.5rem; padding: .55rem .85rem; border-left: 3px solid var(--pen); background: var(--surface); }
 .private a { font-weight: 600; }
 .private-box { margin: 2rem 0 0; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }

@@ -5,6 +5,7 @@ import { Code } from 'astro:components';
 import Shell from '../../layouts/Shell.astro';
 import Figure from '../../components/Figure.astro';
 import Anchor from '../../components/Anchor.astro';
+import BrandIcon from '../../components/BrandIcon.astro';
 import '../../styles/post.css';
 import { featured, links } from '../../data/site';
 import { projectPages, type ProjectPage } from '../../data/projects';
@@ -58,11 +59,11 @@ let n = 1;
 
   {ask ? (
     <>
-      <p class="cta"><a class="primary" href={ask}>Ask me about {page.name}</a></p>
+      <p class="cta"><a class="primary" href={ask}><BrandIcon href={ask} />Ask me about {page.name}</a></p>
       <p class="meta">The code is private for now.</p>
     </>
   ) : (
-    <p class="cta">{page.links.map((l, i) => <a class:list={{ primary: i === 0 }} href={l.href}>{l.label}</a>)}</p>
+    <p class="cta">{page.links.map((l, i) => <a class:list={{ primary: i === 0 }} href={l.href}><BrandIcon href={l.href} />{l.label}</a>)}</p>
   )}
 
   <p class="more"><a href="/work/">All projects, year by year</a></p>

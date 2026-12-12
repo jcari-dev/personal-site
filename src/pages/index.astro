@@ -3,6 +3,7 @@
 // featured work, writing, about.
 import ThemePicture from '../components/ThemePicture.astro';
 import PrivateWork from '../components/PrivateWork.astro';
+import BrandIcon from '../components/BrandIcon.astro';
 import Shell from '../layouts/Shell.astro';
 import { links, featured, robot, builtFor } from '../data/site';
 import { pageFor } from '../data/projects';
@@ -38,7 +39,7 @@ const person = {
       <li><b>EN · ES</b> bilingual</li>
     </ul>
     <PrivateWork />
-    <p class="cta"><a class="primary" href={links.linkedin}>LinkedIn</a><a href={links.github}>GitHub</a></p>
+    <p class="cta"><a class="primary" href={links.linkedin}><BrandIcon href={links.linkedin} />LinkedIn</a><a href={links.github}><BrandIcon href={links.github} />GitHub</a></p>
     <div class="built">
       <p class="kicker" id="built-h">Built for everyone</p>
       <ul class="tags" role="list" aria-labelledby="built-h">

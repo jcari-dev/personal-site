@@ -17,8 +17,8 @@ const { figures, scores = true } = Astro.props;
     {figures ? <div><dt>Figures</dt><dd>{figures} · AVIF, on scroll</dd></div> : null}
     {scores && <div><dt>Lighthouse</dt><dd><span aria-hidden="true">100 · 100 · 100 · 100</span><span class="sr-only">Performance 100, Accessibility 100, Best practices 100, SEO 100</span></dd></div>}
     <div><dt>Valid HTML</dt><dd>0 errors</dd></div>
-    <div><dt>Text contrast</dt><dd>≥ {contrastLabel}</dd></div>
-    <div><dt>Carbon per visit</dt><dd>__PAGE_CO2__ CO₂</dd></div>
+    <div><dt>Text contrast</dt><dd><span aria-hidden="true">≥ {contrastLabel}</span><span class="sr-only">at least {contrastLabel}</span></dd></div>
+    <div><dt>Carbon per visit</dt><dd><span aria-hidden="true">__PAGE_CO2__ CO₂</span><span class="sr-only">__PAGE_CO2_SAY__</span></dd></div>
     <div><dt>JavaScript</dt><dd>__PAGE_JS__, optional</dd></div>
     <div><dt>Trackers</dt><dd>0</dd></div>
   </dl>

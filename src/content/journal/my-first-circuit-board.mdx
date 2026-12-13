@@ -103,7 +103,7 @@ This blew my mind <span aria-hidden="true">🤯</span> <mark>The whole board, ev
   n={6}
   src={layers}
   cad
-  alt="Six panels, one per layer: top copper, bottom copper, solder mask, silkscreen, paste stencil, holes and outline"
+  alt="The same board as six layers. Top copper: the traces and pads on top. Bottom copper: traces that hop underneath. Solder mask: holes in the green paint, where solder goes. Silkscreen: the white labels, like H1, U2 and C20. Paste stencil: where the machine spreads solder paste. Holes and outline: where to drill and where to cut."
   caption="The layers inside the Gerber zip. In the copper layers, colour is copper and white is where it was removed."
 />
 
@@ -127,7 +127,7 @@ R1,53.9060mm,-61.7500mm,Top,90.0
   n={7}
   src={where}
   cad
-  alt="The board from above: all 16 sensors circled in orange for one BOM row, and sensor H7 circled in blue, 73.19 mm across and 73.19 mm down, for one CPL row"
+  alt="The board from above, with all 16 sensors circled in orange and sensor H7 circled in blue. Beside it, the BOM row reads: put this sensor, LCSC part C266123, on all 16 spots named H1 to H16. The CPL row reads: put H7 73.19 mm across and 73.19 mm down, on the top side, not turned."
   caption="The BOM says which part goes on all 16 orange spots. The CPL says H7 goes exactly at the blue one."
 />
 
@@ -162,7 +162,7 @@ I learned to read a part number like a sentence. In **DRV5055A4QDBZR**, DRV5055 
   n={8}
   src={magnets}
   cad
-  alt="A to-scale side cut through six chess pieces showing each magnet’s height above its sensor, and a bar chart of predicted readings, from 662 for the pawn down to 52 for the king"
+  alt="A to-scale side cut through six chess pieces. Each magnet sits higher above its sensor, from 2.8 mm for the pawn to 8.6 mm for the king, and its field at the sensor falls from 71 mT to 6 mT. Predicted readings: pawn 662, knight 409, bishop 242, rook 141, queen 89, king 52."
   caption="Each magnet’s height above its sensor, and what the A4 should read. Even the king stands well clear of an empty square (0). A physics estimate, not yet measured."
 />
 
@@ -192,7 +192,7 @@ Yes, shipping cost more than the boards. <span aria-hidden="true">😅</span>
   n={9}
   src={sketch}
   cad
-  alt="The flat first sketch of the board next to the routed board with its copper traces"
+  alt="Left, v0.1: a to-scale sketch to get a price, with 16 sensors, one chip and a ribbon-cable plug. Right, v0.2.1: routed in KiCad with factory files, the same 16 sensors joined by copper traces to three chips."
   caption="From the first sketch to the routed board."
 />
 

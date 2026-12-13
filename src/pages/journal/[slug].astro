@@ -23,7 +23,7 @@ const article = {
     <header class="entry-head">
       <p class="kicker">Journal · Entry {roman(post.n)} · <time datetime={iso}>{longDate(date)}</time> · {readingTime(post.body)} min read</p>
       <h1 id="title">{title}</h1>
-      {strike && <p class="value"><del>{strike.from}</del> → <ins>{strike.to}</ins><span class="sr-only"> (from {strike.from} to {strike.to})</span></p>}
+      {strike && <p class="value"><span aria-hidden="true"><del>{strike.from}</del> → <ins>{strike.to}</ins></span><span class="sr-only">From {strike.from} to {strike.to}.</span></p>}
       <p class="dek">{description}</p>
     </header>
     <div class="prose"><Content /></div>

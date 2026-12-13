@@ -17,6 +17,8 @@ const swd = new co2({ model: 'swd', version: 4 });
 const gz = (s) => gzipSync(Buffer.from(s), { level: 9 }).length;
 const kb = (b) => `${(b / 1024).toFixed(1)} KB`;
 const grams = (b) => { const g = swd.perByte(b, false); return `≈${g < 0.001 ? g.toFixed(4) : g.toFixed(3)} g`; };
+// The same figure in words, for screen readers (they read ≈ and the subscript 2 awkwardly).
+const gramsSay = (b) => `about ${grams(b).slice(1, -2)} grams of CO2`;
 
 function readingGrade(html) {
   const main = (html.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [, ''])[1]
@@ -43,7 +45,7 @@ function stamp(html, gradeLabel) {
   const js = jsLabel(html);
   for (let i = 0; i < 3; i++) {
     const size = gz(out);
-    out = html.replaceAll('__PAGE_SIZE__', kb(size)).replaceAll('__PAGE_CO2__', grams(size)).replaceAll('__PAGE_GRADE__', gradeLabel).replaceAll('__PAGE_JS__', js);
+    out = html.replaceAll('__PAGE_SIZE__', kb(size)).replaceAll('__PAGE_CO2__', grams(size)).replaceAll('__PAGE_CO2_SAY__', gramsSay(size)).replaceAll('__PAGE_GRADE__', gradeLabel).replaceAll('__PAGE_JS__', js);
   }
   return out;
 }

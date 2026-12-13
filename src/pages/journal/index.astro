@@ -14,7 +14,7 @@ const posts = (await entries()).reverse();
       <li>
         <p class="meta"><b class="topic">{p.data.topic}</b> · Entry {roman(p.n)} · <time datetime={p.data.date.toISOString().slice(0, 10)}>{longDate(p.data.date)}</time> · {readingTime(p.body)} min read</p>
         <h2 class="entry-title"><a href={`/journal/${p.id}/`}>{p.data.title}</a></h2>
-        {p.data.strike && <p class="entry-strike"><del>{p.data.strike.from}</del> → <ins>{p.data.strike.to}</ins></p>}
+        {p.data.strike && <p class="entry-strike"><span aria-hidden="true"><del>{p.data.strike.from}</del> → <ins>{p.data.strike.to}</ins></span><span class="sr-only">From {p.data.strike.from} to {p.data.strike.to}.</span></p>}
         <p>{p.data.description}</p>
       </li>
     ))}

@@ -23,12 +23,12 @@ import dPiece from '../../assets/robot/design/piece-section.png';
 
 const day = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const pics = {
-  app: { src: app, alt: 'SKR Control: a dark desktop app with one panel per motor, each showing its position and buttons to move it', caption: 'SKR Control, my Python app for the motor board, with the drivers connected.' },
+  app: { src: app, alt: 'SKR Control, a dark desktop app, connected to the SKR Pico with drivers X, Y, Z and Y2 marked OK. Panels for the X beam, Y left and Z lift show each motor’s position, with buttons to move, stop and home it. A warning says never to plug or unplug a motor while the 12 V is on.', caption: 'SKR Control, my Python app for the motor board, with the drivers connected.' },
   claw: { src: claw, dark: clawDark, cad: true, alt: 'Render of the claw over the board: a servo above a gear and two racks, with two hook fingers closing on a knight', caption: 'Claw v0.3 closing on a knight by its neck. Rendered from my CAD; the board is drawn from my concept design.' },
 };
 // Gallery: design drawings and renders from the project's CAD.
 const design = [
-  { src: dFrame, alt: 'Drawing of the aluminum frame in color-coded bar lengths, with a list of bars and hardware', caption: 'The frame: stock aluminum bars in three lengths, joined with screws. No cutting, drilling or welding.' },
+  { src: dFrame, alt: 'Drawing of the gantry frame, 500 by 440 by 240 mm, with each bar colored and lettered A to G by its job. A list gives 14 stock bars, five 500 mm, four 400 mm and five 200 mm, plus the hardware. The only tools are Allen keys and a square or tape measure.', caption: 'The frame: stock aluminum bars in three lengths, joined with screws. No cutting, drilling or welding.' },
   { src: dParts, alt: 'Nine blue 3D-printed parts, each labeled with its name and size', caption: 'The nine 3D-printed gantry parts, laid flat the way they print.' },
   { src: dCrash, alt: 'The whole gantry with its printed parts in place, and a labeled close-up of the carriages', caption: 'Every part in place. A CAD check at all eight corners of the claw’s travel found no collisions.' },
   { src: dClaw, alt: 'The claw taken apart into layers: ring, servo, saddle, gear, two racks, guide and two hook fingers', caption: 'Claw v0.3 taken apart: a servo turns a gear between two racks, closing two hook fingers.' },

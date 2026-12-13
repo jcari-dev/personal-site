@@ -82,7 +82,7 @@ with Atlas() as atlas:
     name: 'Easy Custom Autofill',
     lede: 'Save text you type often, then fill it into any text box with a right-click or a few keys. Everything stays in your browser.',
     pics: [
-      { src: fillWays, alt: 'Store screenshot: a right-click menu filling a message box, and a short name typed into a box turning into a full reply', caption: 'Two ways to fill: pick an entry from the right-click menu, or type a short name. A store screenshot with demo text.' },
+      { src: fillWays, alt: 'Store screenshot titled Two quick ways to fill anything. One: right-click a message box, open Easy Custom Autofill, pick More details, and a reply asking for a screenshot, steps and browser fills in. Two: type two commas and avail, and it becomes office hours every Tuesday from 2 to 4 PM.', caption: 'Two ways to fill: pick an entry from the right-click menu, or type a short name. A store screenshot with demo text.' },
       { src: fillSave, alt: 'Store screenshot: highlighted text on a page, a right-click menu item to save it, and a message confirming it was saved', caption: 'Saving text from any page. A store screenshot with demo text.' },
     ],
     steps: {
@@ -116,7 +116,7 @@ with Atlas() as atlas:
     lede: 'A small e-ink dashboard on a Raspberry Pi, set up from a drag-and-drop web editor instead of code.',
     pics: [{
       src: hubScreen,
-      alt: 'A small e-ink screen showing a traffic alert, the weather, a stock price and a news headline, with a ribbon cable on top',
+      alt: 'The e-ink screen, with colored wires plugged into the top. It shows a traffic alert, lane closed near an address in Boston; the weather, 32.7°F and clear; a stock, NFLX 975.23, down 0.24%; and a news headline cut off mid-word, U.S. Students Posted Dire Math Declines on an Interna, at 19:05.',
       caption: 'Four modules on a Waveshare 2.13-inch e-ink screen: traffic, weather, a stock price and a news headline. The street address on screen was changed for privacy.',
     }],
     steps: {
@@ -155,7 +155,7 @@ with Atlas() as atlas:
     pics: [{
       src: paperScan,
       narrow: true,
-      alt: 'A scanned A4 sheet: a few lines of text at the top, then a dense grid of black and white cells',
+      alt: 'A scanned A4 sheet. The header names the file grandmas-cookbook.md and says LOCKED. Below it are a few lines of code, then a dense grid of black and white cells fills the rest of the page.',
       caption: 'A real home scan of a password-locked sheet, read back byte for byte.',
     }],
     steps: {

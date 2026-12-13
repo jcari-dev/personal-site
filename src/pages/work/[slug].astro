@@ -4,7 +4,7 @@
 import { Code } from 'astro:components';
 import Shell from '../../layouts/Shell.astro';
 import Figure from '../../components/Figure.astro';
-import Anchor from '../../components/Anchor.astro';
+import Heading from '../../components/Heading.astro';
 import BrandIcon from '../../components/BrandIcon.astro';
 import '../../styles/post.css';
 import { featured, links } from '../../data/site';
@@ -35,7 +35,7 @@ let n = 1;
 
   {page.steps && (
     <>
-      <h2 id="how">{page.steps.title} <Anchor id="how" /></h2>
+      <Heading id="how">{page.steps.title}</Heading>
       <ol class="steps">{page.steps.items.map((s) => <li>{s}</li>)}</ol>
     </>
   )}
@@ -44,7 +44,7 @@ let n = 1;
 
   {page.code && (
     <>
-      <h2 id="code">{page.code.title} <Anchor id="code" /></h2>
+      <Heading id="code">{page.code.title}</Heading>
       <div class="prose">
         <Code code={page.code.text} lang={page.code.lang} themes={{ light: 'github-light-default', dark: 'github-dark-default' }} defaultColor={false} />
       </div>
@@ -52,7 +52,7 @@ let n = 1;
     </>
   )}
 
-  <h2 id="decisions">Decisions <Anchor id="decisions" /></h2>
+  <Heading id="decisions">Decisions</Heading>
   <ul class="items" role="list">
     {page.decisions.map((d) => <li><h3>{d.title}</h3><p>{d.text}</p></li>)}
   </ul>

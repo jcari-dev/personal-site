@@ -9,8 +9,8 @@
 /* Prose */
 .prose { font-size: 1.125rem; line-height: 1.6; }
 .prose > * + * { margin-top: 1.1em; }
-.prose h2 { font: 700 1.5rem/1.25 var(--sans); letter-spacing: -.02em; margin: 2.4em 0 .2em; }
-.prose h3 { font: 700 1.15rem/1.3 var(--sans); margin: 1.8em 0 .2em; }
+.prose h2, .prose .hx-2 { font: 700 1.5rem/1.25 var(--sans); letter-spacing: -.02em; margin: 2.4em 0 .2em; }
+.prose h3, .prose .hx-3 { font: 700 1.15rem/1.3 var(--sans); margin: 1.8em 0 .2em; }
 .prose p strong { font-weight: 650; }
 .prose ul, .prose ol { padding-left: 1.3em; }
 .prose li + li { margin-top: .35em; }
@@ -56,7 +56,7 @@ body:has(#t-hc:checked) .astro-code, body:has(#t-hc:checked) .astro-code span { 
   .entry-head h1 { font-size: 18pt; font-weight: 400; color: #8a8a8a; }
   .entry-head .value { font-size: 14pt; font-weight: 400; }
   .prose { font-size: 10.5pt; line-height: 1.45; }
-  .prose h2 { font-size: 13pt; }
+  .prose h2, .prose .hx-2 { font-size: 13pt; }
   .prose a { color: #222; text-decoration: none; }
   .prose a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .8em; color: #555; word-break: break-all; }
   .prose blockquote { border-left: 1px solid #aaa; }

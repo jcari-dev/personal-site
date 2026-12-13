@@ -2,7 +2,7 @@
 // About: a short professional profile, then experience, education and the personal side.
 // Every statement here must be true.
 import Shell from '../layouts/Shell.astro';
-import Anchor from '../components/Anchor.astro';
+import Heading from '../components/Heading.astro';
 import { links, experience, education, resume } from '../data/site';
 ---
 <Shell title="About: Jorge Caridad" description="Jorge Caridad is a full-stack software engineer in Greater Boston, from the Dominican Republic, building web apps with Python, Django, SQL and JavaScript." current="about">
@@ -27,7 +27,7 @@ import { links, experience, education, resume } from '../data/site';
 
   {experience.length > 0 && (
     <>
-      <h2 id="experience">Experience <Anchor id="experience" /></h2>
+      <Heading id="experience">Experience</Heading>
       <ol class="items timeline" role="list">
         {experience.map((e) => (
           <li>
@@ -41,7 +41,7 @@ import { links, experience, education, resume } from '../data/site';
     </>
   )}
 
-  <h2 id="education">Education <Anchor id="education" /></h2>
+  <Heading id="education">Education</Heading>
   <ol class="items timeline" role="list">
     {education.map((e) => (
       <li>
@@ -70,7 +70,7 @@ import { links, experience, education, resume } from '../data/site';
 </Shell>
 
 <style>
-  .text + h2, .items + h2 { margin-top: 2.75rem; }
+  .text + h2, .items + h2, .text + :global(.hx), .items + :global(.hx) { margin-top: 2.75rem; }
   .items h3 { margin-bottom: .2rem; }
   .timeline .when { font: .85rem/1.5 var(--mono); color: var(--soft); margin-bottom: .15rem; }
   .timeline .where { font-weight: 400; color: var(--soft); }

@@ -1,5 +1,8 @@
 ---
-// The § link placed at the end of a heading, so a visitor can share one section.
+// The § link that follows a section heading, so a visitor can share one section. It sits
+// next to the heading rather than inside it (see Heading.astro). Its name stays generic: it
+// comes straight after its heading, which gives it its meaning (WCAG technique H80), and
+// naming each one after its heading would push the longest posts past the 14 KB page budget.
 // Faint until the heading is hovered or the link has focus; hidden in print.
 // Journal headings get the same markup from scripts/finish.mjs.
 interface Props { id: string }

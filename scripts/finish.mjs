@@ -4,7 +4,8 @@
 //    journal gets a tiny page that forwards to its new home. The old domain forwards here with the
 //    path kept, so these paths must exist here too.
 // 2. § links on journal headings. Astro 7's default Markdown processor runs no rehype plugins, so
-//    the link is added here, with the same markup as src/components/Anchor.astro.
+//    the link is added here, with the same markup as src/components/Heading.astro: the heading
+//    and its § link side by side in a wrapper, so the link isn't part of the heading's name.
 // 3. Content Security Policy. Every page gets a <meta> policy right after its charset, allowing
 //    only its own inline scripts, by hash (see csp.mjs).
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
@@ -49,7 +50,7 @@ for (const slug of await readdir(join(DIST, 'journal'), { withFileTypes: true })
   const end = html.indexOf('</article>', start);
   const body = html.slice(start, end).replace(HEADING, (_, tag, attrs, id, inner) => {
     anchored++;
-    return `<${tag}${attrs}>${inner} <a class="anchor" href="#${id}" aria-label="Link to this section">§</a></${tag}>`;
+    return `<div class="hx hx-${tag[1]}"><${tag}${attrs}>${inner} </${tag}><a class="anchor" href="#${id}" aria-label="Link to this section">§</a></div>`;
   });
   await writeFile(file, html.slice(0, start) + body + html.slice(end));
 }

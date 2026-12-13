@@ -5,7 +5,7 @@
 // src/data/site.ts.
 import Shell from '../../layouts/Shell.astro';
 import Figure from '../../components/Figure.astro';
-import Anchor from '../../components/Anchor.astro';
+import Heading from '../../components/Heading.astro';
 import '../../styles/post.css';
 import { robot } from '../../data/site';
 import { glide } from '../../data/projects';
@@ -48,14 +48,14 @@ const numbered = robot.log.map((e) => ({ ...e, fig: e.pic ? ++n : 0 }));
 
   <Figure src={machine} dark={machineDark} cad priority n={1} alt="Render of the robot: a black aluminum frame with belts along the top and a claw lowering onto a chess piece on the board" caption="Checkmate Claw as designed so far, rendered from my CAD: stock aluminum bars, 3D-printed carriages and claw, four stepper motors and belts. The board is drawn from my concept design: a printed top plate with a cup per square, over factory-made sensor boards. Wiring and electronics aren’t modeled yet. A render, not a photo." />
 
-  <h2 id="design">How it’s designed <Anchor id="design" /></h2>
+  <Heading id="design">How it’s designed</Heading>
   <p>Drawings from my own CAD and design notes.</p>
   <div class="gallery">
     {gallery.map((d) => <Figure {...d} cad cell />)}
   </div>
   <p class="cta"><a class="primary" href="/journal/my-first-circuit-board/">How I made the sensor board</a></p>
 
-  <h2 id="how">How a move will work <Anchor id="how" /></h2>
+  <Heading id="how">How a move will work</Heading>
   <ol class="steps">
     <li>A player moves on Lichess, which checks that the move is legal.</li>
     <li>A Raspberry Pi gets the move and looks up the claw’s path in a fixed table of the 64 squares.</li>
@@ -64,7 +64,7 @@ const numbered = robot.log.map((e) => ({ ...e, fig: e.pic ? ++n : 0 }));
     <li>Magnet sensors under the board confirm the move, and an NFC reader in the claw checks which piece it is holding. If anything disagrees, the robot stops and asks for help instead of guessing.</li>
   </ol>
 
-  <h2 id="decisions">Decisions so far <Anchor id="decisions" /></h2>
+  <Heading id="decisions">Decisions so far</Heading>
   <ul class="items" role="list">
     <li><h3>A gantry, not a robot arm</h3><p>Belts move in straight lines, so every square gets the same accuracy, while an arm is least accurate at its far corners. Each square is just an X and a Y, with no arm angles to calculate.</p></li>
     <li><h3>Two sensors that check each other</h3><p>Magnets under the board say which squares are full; an NFC reader in the claw reads a tag sealed inside each piece to say which piece it is. They work in completely different ways, so they rarely fail together. A move counts only when both agree.</p></li>
@@ -72,7 +72,7 @@ const numbered = robot.log.map((e) => ({ ...e, fig: e.pic ? ++n : 0 }));
     <li><h3>No cutting, drilling or welding</h3><p>The frame is stock aluminum bars joined with screws, so it can be built at home with two Allen keys.</p></li>
   </ul>
 
-  <h2 id="log">Build log <Anchor id="log" /></h2>
+  <Heading id="log">Build log</Heading>
   <ol class="items log" role="list">
     {numbered.map((e) => (
       <li>

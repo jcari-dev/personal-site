@@ -1,0 +1,13 @@
+---
+// A section heading followed by its § link. The link is outside the heading, so screen
+// readers name the heading by its own words ("Featured", not "Featured Link to this
+// section") and the link is its own stop. The wrapper carries the heading's type and spacing
+// (site.css, .hx-2 and .hx-3) and the heading runs inline inside it, so the § still sits
+// right after the last word, exactly where it was. The space before the § stays inside the
+// heading, as it always was, so the text is shaped the same and the § lands on the same pixel.
+import Anchor from './Anchor.astro';
+interface Props { id: string; level?: 2 | 3 }
+const { id, level = 2 } = Astro.props;
+const Tag = level === 3 ? 'h3' : 'h2';
+---
+<div class={`hx hx-${level}`}><Tag id={id}><slot /> </Tag><Anchor id={id} /></div>

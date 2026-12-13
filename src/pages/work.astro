@@ -1,6 +1,6 @@
 ---
 import Shell from '../layouts/Shell.astro';
-import Anchor from '../components/Anchor.astro';
+import Heading from '../components/Heading.astro';
 import PrivateWork from '../components/PrivateWork.astro';
 import { featured, timeline, links } from '../data/site';
 import { pageFor, glide } from '../data/projects';
@@ -13,7 +13,7 @@ import { pageFor, glide } from '../data/projects';
   </header>
 
   <section aria-labelledby="featured">
-    <h2 id="featured">Featured <Anchor id="featured" /></h2>
+    <Heading id="featured">Featured</Heading>
     <ul class="items" role="list">
       {featured.map((p) => (
         <li>
@@ -29,7 +29,7 @@ import { pageFor, glide } from '../data/projects';
   </section>
 
   <section aria-labelledby="timeline">
-    <h2 id="timeline">Year by year <Anchor id="timeline" /></h2>
+    <Heading id="timeline">Year by year</Heading>
     {timeline.map((y) => (
       <section class="year" aria-labelledby={`y${y.year}`}>
         <h3 id={`y${y.year}`} class="yr">{y.year}</h3>

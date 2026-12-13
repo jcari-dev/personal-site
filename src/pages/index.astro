@@ -45,6 +45,7 @@ const person = {
     <p class="cta"><a class="primary" href={links.linkedin}><BrandIcon href={links.linkedin} />LinkedIn</a><a href={links.github}><BrandIcon href={links.github} />GitHub</a></p>
     <div class="built">
       <p class="kicker" id="built-h">Built for everyone</p>
+      <p class="a11y-line">However you use a computer, by keyboard, screen reader, zoom or an old phone, my work should work for you. If it doesn’t, that’s a bug.</p>
       <ul class="tags" role="list" aria-labelledby="built-h">
         {builtFor.map((t) => <li><a href={t.href}>{t.label}</a></li>)}
       </ul>
@@ -94,6 +95,7 @@ const person = {
   </section>
 </Shell>
 <style>
+  .built .a11y-line { max-width: 42ch; margin: 0 0 .85rem; font-size: 1.05rem; line-height: 1.5; color: var(--ink); }
   .newest { border-left: 4px solid var(--hi); padding: .6rem 0 .6rem 1rem; margin: 0 0 1.2rem; }
   .newest .meta { color: var(--hi); font-weight: 700; margin: 0 0 .2rem; }
   .newest h3 { margin: 0 0 .3rem; }

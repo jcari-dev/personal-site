@@ -1,0 +1,145 @@
+---
+title: "From profanity filter to safety triage"
+description: "CAST started as a word list for live chat. A word list blocks the wrong people, so I rebuilt it as a first check that knows when to pass a message on."
+topic: Software
+date: 2026-12-13
+strike: { from: "yes or no", to: "allow, escalate, block" }
+images: 4
+share:
+  src: /share/from-profanity-filter-to-safety-triage.jpg
+  alt: "Title card: From profanity filter to safety triage. Yes or no is struck out and replaced by allow, escalate, block, shown below as three labels."
+---
+import Figure from '../../components/Figure.astro';
+import timeline from '../../assets/journal/cast/timeline.png';
+import timelineDark from '../../assets/journal/cast/timeline-dark.png';
+import wordLists from '../../assets/journal/cast/word-lists.png';
+import wordListsDark from '../../assets/journal/cast/word-lists-dark.png';
+import flow from '../../assets/journal/cast/flow.png';
+import flowDark from '../../assets/journal/cast/flow-dark.png';
+import demo from '../../assets/journal/cast/demo.png';
+
+In late 2025 I had a small side project: a profanity filter for live chat. A message comes in, the filter checks its words against a list, and it answers yes or no. It worked. It was also wrong in a way no better list could fix.
+
+A word list can’t see who is talking or why. On a public hate-speech test set, every popular chat filter I measured, mine included, flagged 68 to 82% of reclaimed slurs used harmlessly, and caught only 10 to 15% of the hateful messages.
+
+So I stopped asking the filter to judge. Today it’s [Chat Analysis & Safety Triage (CAST)](https://github.com/jcari-dev/castmod): a first check that settles the obvious messages in about a microsecond and passes the hard ones to an AI or a person. This is how it got there, including the Rust version I threw away.
+
+<Figure
+  n={1}
+  src={timeline}
+  dark={timelineDark}
+  cad
+  alt="A timeline: a profanity filter in late 2025, a Rust prototype in July 2026, the TypeScript rewrite in October 2026, and CAST public on GitHub and npm on December 13, 2026"
+  caption="A year from a word list to a published package."
+/>
+
+## A profanity filter
+
+Mine did what most chat filters do. It kept a list of bad words, and if a message contained one, it blocked the message.
+
+Chat fought back in two ways.
+
+**People disguise words.** They write `f.r.e.e`, `FR33`, spaced-out letters, or letters from other alphabets that look identical. A plain list sees none of it, so every disguise means another entry, and the list never ends.
+
+**Words aren’t the meaning.** The same word can be an insult, a joke between friends, someone reclaiming a slur about themselves, or someone quoting an insult to call it out. The list only sees the word.
+
+The first problem is about spelling, and code can fix spelling. The second one is about context, and no list has any.
+
+## The wall: a list can’t see who is speaking
+
+I wanted a number, not a hunch. [HateCheck](https://github.com/paul-rottger/hatecheck-data) (Röttger and others, 2021) is a public test set of about 3,700 messages written to trip up hate-speech detectors. I ran CAST and five popular npm chat filters on it, all with the same word list.
+
+<Figure
+  n={2}
+  src={wordLists}
+  dark={wordListsDark}
+  cad
+  alt="A dot chart of six filters, CAST included. Reclaimed slurs used harmlessly: 68 to 82% flagged. People quoting hate to push back: 15 to 23% flagged. Hateful messages: only 10 to 15% caught."
+  caption="Six word-list filters, CAST included, on HateCheck. Each dot is one filter."
+/>
+
+Every filter, mine too, fails the same way: <mark>it flags people for the words they use, and misses hate phrased without those words.</mark> A longer list can’t fix that. It only sees more words, not more context.
+
+So the problem isn’t the list. It’s asking a list to be the judge.
+
+## Triage instead of judgment
+
+A hospital’s front desk doesn’t diagnose anyone. It decides who can go home, who needs a doctor and who needs one right now. That’s the job I gave CAST.
+
+<Figure
+  n={3}
+  src={flow}
+  dark={flowDark}
+  cad
+  alt="One chat message goes into CAST, which answers in about a microsecond. Allow: post it, and most chat ends here. Escalate: your AI or your moderators decide, because it needs context. Block: remove it, because a word or link on your list is in it, even disguised."
+  caption="Every message gets one of three answers."
+/>
+
+- **Allow:** plainly fine. Post it. Most chat ends here.
+- **Block:** a word or link on your list, even disguised. Remove it.
+- **Escalate:** it needs context. Your AI or your moderators decide.
+
+The third answer is the whole idea. CAST doesn’t have to be right about sarcasm or reclaimed words, because it doesn’t decide them. It only has to be cheap, fast and honest about what it can’t tell.
+
+That also changes the bill. AI moderation is billed per message, so you only pay for the ones CAST escalates. On a simulated stream, CAST settled 98.1% of messages on its own: **53× fewer AI calls** than sending everything.
+
+The spelling problem got real work too. CAST folds disguises back to the plain word before it checks the list. In synthetic tests it sees through 74 of 87 disguise tricks: spacing, leetspeak, lookalike letters, invisible characters. Five more are opt-in, and the repo lists the 8 it misses, with what fixing each would cost.
+
+## A Rust prototype, and why I stopped
+
+In July 2026 I built the first real version in Rust. Rust is the language people reach for when speed matters, and here speed is the point: the check has to settle a message before anyone notices it was checked. It worked.
+
+Then I stopped, for three reasons:
+
+- **I spent more time fighting the language than working on the problem.**
+- **Live chat runs on JavaScript.** Browsers, Discord bots and Twitch bots already speak it, so a TypeScript library drops straight in.
+- **Far more of the jobs I want ask for TypeScript than for Rust.**
+
+The Rust code stays on my machine. It did its job: it showed me what the check needed to do.
+
+## Rewriting it in TypeScript
+
+In October I started over in TypeScript. I directed AI coding tools for much of the research and code; the design calls were mine.
+
+The rewrite runs in Node and in the browser, with no runtime dependencies. Its demo page runs the real thing in your browser, and the package is on npm as `castmod`.
+
+Was it still fast enough? **5.78 million messages a second on one CPU core**, measured over 10 runs, with repeated messages served from its cache. With the cache off, on real chat text, it’s 2.1 to 3.7 million. Either way, that’s under a microsecond a message.
+
+## Proving it on 402,578 real messages
+
+A filter that blocks normal chat is worse than no filter. So the first test was real chat: 402,578 YouTube live-chat messages.
+
+| Claim | Result | Kind of test |
+|---|---|---|
+| Normal chat blocked | 0 of 402,578 | real chat |
+| Normal chat sent to the AI | 180 of 402,578 (0.045%) | real chat |
+| Disguise tricks seen through | 74 of 87 | synthetic |
+| Fewer AI calls | 53× (98.1% settled with no AI call) | simulated stream |
+| Speed | 5.78 million messages a second, one core | measured |
+
+Every row in [CAST’s README](https://github.com/jcari-dev/castmod#the-numbers-good-and-bad) comes with the command that reproduces it.
+
+## What it still can’t do
+
+A table of wins only tells half of it.
+
+- **No real catch rate yet.** The word lists CAST ships with are placeholders. On messages that real moderators removed, it caught 1.3%. Real catch rates need real lists, and those are yours.
+- **It doesn’t understand context, sarcasm or intent.** It isn’t meant to. That’s what escalate is for.
+- **Its flood check flagged no one** in about 2 million real messages from 52 YouTube streams. No innocent users, but also none of the 2,735 bans in that data.
+
+<mark>CAST is one layer, not a moderator.</mark> It belongs in front of an AI tier, human moderators and your platform’s own tools, so they see fewer messages, not instead of them.
+
+## Try it
+
+<Figure
+  n={4}
+  src={demo}
+  alt="The CAST demo: a live chat on the left; on the right, what CAST sees, with insults and a scam link removed, a fake staff login request sent to the AI, and 98.1% of messages decided with no AI call"
+  caption="The live demo: every message really goes through CAST, in your browser."
+/>
+
+- **[Live demo](https://jcari-dev.github.io/castmod/):** watch it sort a chat in your browser.
+- **Install:** `npm install castmod`
+- **[Source on GitHub](https://github.com/jcari-dev/castmod):** MIT licensed, with every number above and how to check it.
+
+It started as a list that said yes or no. It ended as a check that knows when to say “not my call.”

@@ -9,6 +9,15 @@ export type Project = {
 
 // Featured on the home and Work pages, in this order.
 export const featured: Project[] = [
+  // Figures from the CAST README's "The numbers, good and bad" table (github.com/jcari-dev/castmod), 2026-12-13.
+  {
+    name: 'CAST', kind: 'npm package · TypeScript', status: 'Open source · on npm · live demo',
+    problem: 'Paying an AI, or a moderator’s time, to look at every chat message, when most of them are plainly fine.',
+    built: 'A first check that gives every message one answer, allow, escalate or block, in about a microsecond, right where the app runs. It sees through disguised words, and only the hard cases go on to the AI or the moderators.',
+    proof: '0 of 402,578 real YouTube chat messages blocked. 53× fewer AI calls on a synthetic stream. 5.78 million messages a second on one core.',
+    href: 'https://github.com/jcari-dev/castmod',
+    note: 'Version 0.1.0 on npm, with zero runtime dependencies.',
+  },
   {
     name: 'PyWorldAtlas', kind: 'Python package', status: 'Published · v0.13.1',
     problem: 'Getting reliable geography data in Python without a network connection or an outside API.',
@@ -34,15 +43,6 @@ export const featured: Project[] = [
     proof: 'About 9.7 KB per sheet. In simulation it survives a stain covering 16% of the grid. Read back exactly from a home print and scan.',
     href: 'https://github.com/jcari-dev/paper-file',
     note: 'Read back exactly from a home print and scan.',
-  },
-  // Figures from the Cues test suite and build output, 2026-12-12.
-  {
-    name: 'Cues', kind: 'Self-hosted service · Java · Spring Boot', status: 'Open source · live demo',
-    problem: 'Support can’t check a customer’s “I clicked cancel and you still charged me” against what the app actually did.',
-    built: 'A service for subscription apps that links each click in a tagged flow to the server’s response. Each account’s steps form a SHA-256 hash chain that is checked on every view, with HMAC-signed tokens and a 5.4 KB browser script that never records what people type.',
-    proof: '97 server tests, 32 of them on real PostgreSQL, including tamper detection.',
-    href: 'https://github.com/jcari-dev/cues-app',
-    note: 'Java 21, Spring Boot, PostgreSQL and Docker.',
   },
   {
     name: 'Display Hub', kind: 'Python · React · Raspberry Pi', status: 'Finished',
@@ -75,18 +75,18 @@ export const robot = {
 export type Entry = { name: string; years: string; status: string; kind: string; blurb: string; href?: string };
 export const timeline: { year: string; entries: Entry[] }[] = [
   { year: '2026', entries: [
-    { name: 'Cues', years: '2026', status: 'Open source', kind: 'Java · Spring Boot · PostgreSQL', href: 'https://github.com/jcari-dev/cues-app',
-      blurb: 'Links each click in a tagged flow to the server’s response, so support can check “I clicked cancel and you still charged me.”' },
+    // Throughput measured over 10 runs on one desktop CPU core (the CAST README).
+    { name: 'CAST', years: '2026', status: 'Open source · npm', kind: 'TypeScript · Node.js', href: 'https://github.com/jcari-dev/castmod',
+      blurb: 'A chat-moderation check that runs before an AI moderator: 5.8 million messages a second on one core.' },
     { name: 'Checkmate Claw', years: '2026', status: 'In progress', kind: 'Robot · Python · Raspberry Pi', href: '/work/checkmate-claw/',
       blurb: 'A claw-machine robot that will make every move of an online chess game on a real board, on a livestream.' },
     { name: 'Paper File', years: '2026', status: 'Open source', kind: 'Browser tool · JavaScript', href: 'https://github.com/jcari-dev/paper-file',
       blurb: 'A file on one sheet of paper, read back from a scan by a decoder printed on the page.' },
-    // Private repository, so no link. Throughput measured over 10 runs on one desktop CPU core.
-    { name: 'cast', years: '2026', status: 'Private', kind: 'TypeScript',
-      blurb: 'A chat-moderation pre-check that runs before an AI moderator: 5.8 million messages a second on one core.' },
     // Not public yet: add the link once the repository is published.
     { name: 'What Your Browser Told Me', years: '2026', status: 'Finished · not yet public', kind: 'Web page · JavaScript',
       blurb: 'A receipt of everything your browser tells every site, worked out on your own device.' },
+    { name: 'Cues', years: '2026', status: 'Open source', kind: 'Java · Spring Boot · PostgreSQL', href: 'https://github.com/jcari-dev/cues-app',
+      blurb: 'Links each click in a tagged flow to the server’s response, so support can check “I clicked cancel and you still charged me.”' },
   ] },
   { year: '2025', entries: [
     { name: 'Code Refresh Labs', years: '2025', status: 'Live', kind: 'React · TypeScript', href: 'https://coderefresh.dev/',

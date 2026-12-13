@@ -35,12 +35,13 @@ export const featured: Project[] = [
     href: 'https://github.com/jcari-dev/paper-file',
     note: 'Read back exactly from a home print and scan.',
   },
-  // Figures from the Cues test suite and build output. The code isn't public yet, so no link.
+  // Figures from the Cues test suite and build output, 2026-12-12.
   {
-    name: 'Cues', kind: 'Self-hosted service · Java · Spring Boot', status: 'Code on request',
+    name: 'Cues', kind: 'Self-hosted service · Java · Spring Boot', status: 'Open source · live demo',
     problem: 'Support can’t check a customer’s “I clicked cancel and you still charged me” against what the app actually did.',
     built: 'A service for subscription apps that links each click in a tagged flow to the server’s response. Each account’s steps form a SHA-256 hash chain that is checked on every view, with HMAC-signed tokens and a 5.4 KB browser script that never records what people type.',
-    proof: '93 tests, 28 of them on real PostgreSQL, including tamper detection.',
+    proof: '97 server tests, 32 of them on real PostgreSQL, including tamper detection.',
+    href: 'https://github.com/jcari-dev/cues-app',
     note: 'Java 21, Spring Boot, PostgreSQL and Docker.',
   },
   {
@@ -74,7 +75,7 @@ export const robot = {
 export type Entry = { name: string; years: string; status: string; kind: string; blurb: string; href?: string };
 export const timeline: { year: string; entries: Entry[] }[] = [
   { year: '2026', entries: [
-    { name: 'Cues', years: '2026', status: 'Code on request', kind: 'Java · Spring Boot · PostgreSQL',
+    { name: 'Cues', years: '2026', status: 'Open source', kind: 'Java · Spring Boot · PostgreSQL', href: 'https://github.com/jcari-dev/cues-app',
       blurb: 'Links each click in a tagged flow to the server’s response, so support can check “I clicked cancel and you still charged me.”' },
     { name: 'Checkmate Claw', years: '2026', status: 'In progress', kind: 'Robot · Python · Raspberry Pi', href: '/work/checkmate-claw/',
       blurb: 'A claw-machine robot that will make every move of an online chess game on a real board, on a livestream.' },
@@ -89,7 +90,7 @@ export const timeline: { year: string; entries: Entry[] }[] = [
   ] },
   { year: '2025', entries: [
     { name: 'Code Refresh Labs', years: '2025', status: 'Live', kind: 'React · TypeScript', href: 'https://coderefresh.dev/',
-      blurb: 'Short daily coding warm-ups in Python and JavaScript, run right in the browser.' },
+      blurb: 'Short daily coding warm-ups in Python, JavaScript, TypeScript and SQL, run right in the browser.' },
   ] },
   { year: '2024', entries: [
     { name: 'Display Hub', years: '2024 – 2025', status: 'Finished', kind: 'Python · React · Raspberry Pi', href: 'https://github.com/jcari-dev/display-hub-e-ink-display-dashboard',

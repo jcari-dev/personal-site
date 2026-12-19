@@ -1,6 +1,6 @@
 ---
 title: "From profanity filter to safety triage"
-description: "CAST started as a word list for live chat. A word list blocks the wrong people, so I rebuilt it as a first check that knows when to pass a message on."
+description: "castmod started as a word list for live chat. A word list blocks the wrong people, so I rebuilt it as a first check that knows when to pass a message on."
 topic: Software
 date: 2026-12-13
 strike: { from: "yes or no", to: "allow, escalate, block" }
@@ -22,14 +22,14 @@ In late 2025 I had a small side project: a profanity filter for live chat. A mes
 
 A word list can’t see who is talking or why. On a public hate-speech test set, every popular chat filter I measured, mine included, flagged 68 to 82% of reclaimed slurs used harmlessly, and caught only 10 to 15% of the hateful messages.
 
-So I stopped asking the filter to judge. Today it’s [Chat Analysis & Safety Triage (CAST)](https://github.com/jcari-dev/castmod): a first check that settles the obvious messages in about a microsecond and passes the hard ones to an AI or a person. This is how it got there, including the Rust version I threw away.
+So I stopped asking the filter to judge. Today it’s [castmod](https://github.com/jcari-dev/castmod) (Chat Analysis & Safety Triage): a first check that settles the obvious messages in about a microsecond and passes the hard ones to an AI or a person. This is how it got there, including the Rust version I threw away.
 
 <Figure
   n={1}
   src={timeline}
   dark={timelineDark}
   cad
-  alt="A timeline: a profanity filter in late 2025, a Rust prototype in July 2026, the TypeScript rewrite in October 2026, and CAST public on GitHub and npm on December 13, 2026"
+  alt="A timeline: a profanity filter in late 2025, a Rust prototype in July 2026, the TypeScript rewrite in October 2026, and castmod public on GitHub and npm on December 13, 2026"
   caption="A year from a word list to a published package."
 />
 
@@ -47,15 +47,15 @@ The first problem is about spelling, and code can fix spelling. The second one i
 
 ## The wall: a list can’t see who is speaking
 
-I wanted a number, not a hunch. [HateCheck](https://github.com/paul-rottger/hatecheck-data) (Röttger and others, 2021) is a public test set of about 3,700 messages written to trip up hate-speech detectors. I ran CAST and five popular npm chat filters on it, all with the same word list.
+I wanted a number, not a hunch. [HateCheck](https://github.com/paul-rottger/hatecheck-data) (Röttger and others, 2021) is a public test set of about 3,700 messages written to trip up hate-speech detectors. I ran castmod and five popular npm chat filters on it, all with the same word list.
 
 <Figure
   n={2}
   src={wordLists}
   dark={wordListsDark}
   cad
-  alt="Dot chart of six filters, CAST highlighted. Reclaimed slurs used harmlessly: 68 to 82% flagged, CAST 81.5%. Quoting hate to push back on it: 15 to 23% flagged, CAST 23.1%. Hateful messages: only 10 to 15% caught, CAST 15.1%."
-  caption="Six word-list filters, CAST included, on HateCheck. Each dot is one filter."
+  alt="Dot chart of six filters, castmod highlighted. Reclaimed slurs used harmlessly: 68 to 82% flagged, castmod 81.5%. Quoting hate to push back on it: 15 to 23% flagged, castmod 23.1%. Hateful messages: only 10 to 15% caught, castmod 15.1%."
+  caption="Six word-list filters, castmod included, on HateCheck. Each dot is one filter."
 />
 
 Every filter, mine too, fails the same way: <mark>it flags people for the words they use, and misses hate phrased without those words.</mark> A longer list can’t fix that. It only sees more words, not more context.
@@ -64,14 +64,14 @@ So the problem isn’t the list. It’s asking a list to be the judge.
 
 ## Triage instead of judgment
 
-A hospital’s front desk doesn’t diagnose anyone. It decides who can go home, who needs a doctor and who needs one right now. That’s the job I gave CAST.
+A hospital’s front desk doesn’t diagnose anyone. It decides who can go home, who needs a doctor and who needs one right now. That’s the job I gave castmod.
 
 <Figure
   n={3}
   src={flow}
   dark={flowDark}
   cad
-  alt="A chat message goes into CAST, which answers in about a microsecond with no network call. Allow, for example “hello chat!” Escalate, for example “FR33 followers” with dots between the letters. Block, for example “free robux” with a link to spam-domain.example."
+  alt="A chat message goes into castmod, which answers in about a microsecond with no network call. Allow, for example “hello chat!” Escalate, for example “FR33 followers” with dots between the letters. Block, for example “free robux” with a link to spam-domain.example."
   caption="Every message gets one of three answers."
 />
 
@@ -79,11 +79,11 @@ A hospital’s front desk doesn’t diagnose anyone. It decides who can go home,
 - **Block:** a word or link on your list, even disguised. Remove it.
 - **Escalate:** it needs context. Your AI or your moderators decide.
 
-The third answer is the whole idea. CAST doesn’t have to be right about sarcasm or reclaimed words, because it doesn’t decide them. It only has to be cheap, fast and honest about what it can’t tell.
+The third answer is the whole idea. castmod doesn’t have to be right about sarcasm or reclaimed words, because it doesn’t decide them. It only has to be cheap, fast and honest about what it can’t tell.
 
-That also changes the bill. AI moderation is billed per message, so you only pay for the ones CAST escalates. On a simulated stream, CAST settled 98.1% of messages on its own: **53× fewer AI calls** than sending everything.
+That also changes the bill. AI moderation is billed per message, so you only pay for the ones castmod escalates. On a simulated stream, castmod settled 98.1% of messages on its own: **53× fewer AI calls** than sending everything.
 
-The spelling problem got real work too. CAST folds disguises back to the plain word before it checks the list. In synthetic tests it sees through 74 of 87 disguise tricks: spacing, leetspeak, lookalike letters, invisible characters. Five more are opt-in, and the repo lists the 8 it misses, with what fixing each would cost.
+The spelling problem got real work too. castmod folds disguises back to the plain word before it checks the list. In synthetic tests it sees through 74 of 87 disguise tricks: spacing, leetspeak, lookalike letters, invisible characters. Five more are opt-in, and the repo lists the 8 it misses, with what fixing each would cost.
 
 ## A Rust prototype, and why I stopped
 
@@ -101,7 +101,7 @@ The Rust code stays on my machine. It did its job: it showed me what the check n
 
 In October I started over in TypeScript. I directed AI coding tools for much of the research and code; the design calls were mine.
 
-The rewrite runs in Node and in the browser, with no runtime dependencies. Its demo page runs the real thing in your browser, and the package is on npm as `castmod`.
+The rewrite runs in Node and in the browser, with no runtime dependencies. Its demo page runs the real thing in your browser, and the package is on npm.
 
 Was it still fast enough? **5.78 million messages a second on one CPU core**, measured over 10 runs, with repeated messages served from its cache. With the cache off, on real chat text, it’s 2.1 to 3.7 million. Either way, that’s under a microsecond a message.
 
@@ -117,25 +117,25 @@ A filter that blocks normal chat is worse than no filter. So the first test was 
 | Fewer AI calls | 53× (98.1% settled with no AI call) | simulated stream |
 | Speed | 5.78 million messages a second, one core | measured |
 
-Every row in [CAST’s README](https://github.com/jcari-dev/castmod#the-numbers-good-and-bad) comes with the command that reproduces it.
+Every row in [castmod’s README](https://github.com/jcari-dev/castmod#the-numbers-good-and-bad) comes with the command that reproduces it.
 
 ## What it still can’t do
 
 A table of wins only tells half of it.
 
-- **No real catch rate yet.** The word lists CAST ships with are placeholders. On messages that real moderators removed, it caught 1.3%. Real catch rates need real lists, and those are yours.
+- **No real catch rate yet.** The word lists castmod ships with are placeholders. On messages that real moderators removed, it caught 1.3%. Real catch rates need real lists, and those are yours.
 - **It doesn’t understand context, sarcasm or intent.** It isn’t meant to. That’s what escalate is for.
 - **Its flood check flagged no one** in about 2 million real messages from 52 YouTube streams. No innocent users, but also none of the 2,735 bans in that data.
 
-<mark>CAST is one layer, not a moderator.</mark> It belongs in front of an AI tier, human moderators and your platform’s own tools, so they see fewer messages, not instead of them.
+<mark>castmod is one layer, not a moderator.</mark> It belongs in front of an AI tier, human moderators and your platform’s own tools, so they see fewer messages, not instead of them.
 
 ## Try it
 
 <Figure
   n={4}
   src={demo}
-  alt="The CAST demo: a live chat on the left; on the right, what CAST sees, with insults and a scam link removed, a fake staff login request sent to the AI, and 98.1% of messages decided with no AI call"
-  caption="The live demo: every message really goes through CAST, in your browser."
+  alt="The castmod demo: a live chat on the left; on the right, what castmod sees, with insults and a scam link removed, a “verify your account” message sent to the AI, and 99.3% of messages decided with no AI call"
+  caption="The live demo: every message really goes through castmod, in your browser."
 />
 
 - **[Live demo](https://jcari-dev.github.io/castmod/):** watch it sort a chat in your browser.

@@ -60,9 +60,9 @@ with Atlas() as atlas:
     },
     glance: [
       '248 countries and territories, 200,000 places built in, 11 million with optional packs',
-      'Zero dependencies, Python 3.10 to 3.14',
+      'Zero dependencies, Python 3.10 to 3.15',
       'Built for computers with 512 MB of memory, like a Raspberry Pi Zero 2 W',
-      'Latest release v0.13.1, October 2026',
+      'Latest release v0.13.3, December 2026',
     ],
     decisions: [
       { title: 'It never touches the network', text: 'Using the package makes no network requests and needs no API key. Data is downloaded only by a separate build pipeline, never at run time.' },

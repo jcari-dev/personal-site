@@ -19,13 +19,13 @@ export const featured: Project[] = [
     note: 'Version 0.2.0 on npm, with zero runtime dependencies.',
   },
   {
-    name: 'PyWorldAtlas', kind: 'Python package', status: 'Published · v0.13.1',
+    name: 'PyWorldAtlas', kind: 'Python package', status: 'Published · v0.13.3',
     problem: 'Getting reliable geography data in Python without a network connection or an outside API.',
     // Places ship in a packed file that is loaded into SQLite on first search.
     built: 'An offline library of 49 fully typed, immutable models over bundled data, with checksums published for every release.',
-    proof: '248 country and territory profiles and 200,000 places built in. No required dependencies, Python 3.10 to 3.14.',
+    proof: '248 country and territory profiles and 200,000 places built in. No required dependencies, Python 3.10 to 3.15.',
     href: 'https://github.com/jcari-dev/pyworldatlas',
-    note: 'Version 0.13.1 on PyPI. Works with no network connection.',
+    note: 'Version 0.13.3 on PyPI. Works with no network connection.',
   },
   {
     name: 'Easy Custom Autofill', kind: 'Chrome extension · JavaScript', status: 'Published on the Chrome Web Store',

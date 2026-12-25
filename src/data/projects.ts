@@ -9,13 +9,17 @@ import fillWays from '../assets/projects/autofill/ways-to-fill.png';
 import fillSave from '../assets/projects/autofill/save.png';
 import hubScreen from '../assets/projects/display-hub/screen.jpg';
 import paperScan from '../assets/projects/paper-file/scan.png';
+// castmod's pictures are the ones in its journal post (from the castmod repo and its live demo).
+import castDemo from '../assets/journal/cast/demo.png';
+import castFlow from '../assets/journal/cast/flow.png';
+import castFlowDark from '../assets/journal/cast/flow-dark.png';
 
 export type ProjectPage = {
   slug: string;
   name: string; // must match the name in `featured` (site.ts), which supplies kind and status
   lede: string;
-  pics: { src: ImageMetadata; alt: string; caption: string; narrow?: boolean }[];
-  code?: { title: string; lang: 'python' | 'bash'; text: string; caption?: string };
+  pics: { src: ImageMetadata; dark?: ImageMetadata; alt: string; caption: string; narrow?: boolean; cad?: boolean }[];
+  code?: { title: string; lang: 'python' | 'bash' | 'ts'; text: string; caption?: string };
   steps?: { title: string; items: string[] };
   glance: string[];
   decisions: { title: string; text: string }[];
@@ -37,6 +41,61 @@ export const glide = (href?: string) => {
 };
 
 export const projectPages: ProjectPage[] = [
+  // Every statement here is from the castmod 0.2.0 README (github.com/jcari-dev/castmod) or its journal post.
+  {
+    slug: 'castmod',
+    name: 'castmod (Chat Analysis & Safety Triage)',
+    lede: 'The cheap check before your AI and your moderators. It settles the obvious chat messages in about a microsecond and passes only the hard cases on.',
+    pics: [
+      {
+        src: castDemo,
+        alt: 'The castmod demo: a live chat on the left; on the right, what castmod sees, with insults and a scam link removed, a “verify your account” message sent to the AI, and 99.3% of messages decided with no AI call',
+        caption: 'The live demo: every message really goes through castmod, in your browser.',
+      },
+      {
+        src: castFlow,
+        dark: castFlowDark,
+        cad: true,
+        alt: 'A chat message goes into castmod, which answers in about a microsecond with no network call. Allow, for example “hello chat!” Escalate, for example “FR33 followers” with dots between the letters. Block, for example “free robux” with a link to spam-domain.example.',
+        caption: 'Every message gets one of three answers.',
+      },
+    ],
+    steps: {
+      title: 'How it works',
+      items: [
+        'Allow: plainly fine. Post it. Most chat ends here.',
+        'Escalate: it needs context. Your AI or your moderators decide.',
+        'Block: a word or link on your list, even disguised. Remove it.',
+      ],
+    },
+    code: {
+      title: 'A taste',
+      lang: 'ts',
+      text: `import { Cast } from "castmod";
+const cast = new Cast();
+cast.check({ text: "FR33 f.o.l.l.o.w.e.r.s" }).verdict; // "escalate"
+cast.mask("f.r.e.e f.o.l.l.o.w.e.r.s here"); // "******* ***************** here"`,
+      caption: 'From the README. Install it with npm install castmod.',
+    },
+    glance: [
+      '5.78 million messages a second on one core (measured), 2.1 to 3.7 million on real text with the cache off',
+      '0 of 402,578 real YouTube chat messages blocked',
+      '53× fewer AI calls than sending everything, on a synthetic stream',
+      'Zero runtime dependencies, Node 20 or newer, types included',
+      'Latest release 0.2.0, December 2026',
+    ],
+    decisions: [
+      { title: 'Three answers, not two', text: 'Allow, escalate or block. Only the escalated messages cost an AI call or a moderator’s time.' },
+      { title: 'Links get the same three answers', text: 'Trusted sites (YouTube, Twitch, Discord, GitHub, Wikipedia) pass, known-bad domains are blocked, and any other link from a regular user escalates.' },
+      { title: 'The numbers, good and bad', text: 'The README lists the misses too: 8 known disguise tricks get through, and it flags 0.29% of normal chat against 0.20 to 0.22% for plain word-list filters. With the placeholder word lists it ships, it catches only 1.3% of what real moderators removed; real catch rates need real lists.' },
+      { title: 'One layer, not the whole system', text: 'It doesn’t understand sarcasm, context or intent, and it isn’t meant to. It sits in front of AI moderation, human moderators and the platform’s own safety tools.' },
+    ],
+    links: [
+      { label: 'Try the live demo', href: 'https://jcari-dev.github.io/castmod/' },
+      { label: 'Code on GitHub', href: 'https://github.com/jcari-dev/castmod' },
+      { label: 'npm', href: 'https://www.npmjs.com/package/castmod' },
+    ],
+  },
   {
     slug: 'pyworldatlas',
     name: 'PyWorldAtlas',

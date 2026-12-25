@@ -23,7 +23,7 @@ let n = 1;
 <Shell title={`${page.name}: Jorge Caridad`} description={page.lede} current="work" figures={page.pics.length}>
   <header class="page-head">
     <p class="kicker">Work · {p.kind} · {p.status}</p>
-    <h1 {...glide(`/work/${page.slug}/`)}>{page.name}</h1>
+    <h1 translate="no" {...glide(`/work/${page.slug}/`)}>{page.name}</h1>
     <p class="lede">{page.lede}</p>
   </header>
 

@@ -17,7 +17,7 @@ import { pageFor, glide } from '../data/projects';
     <ul class="items" role="list">
       {featured.map((p) => (
         <li>
-          <h3>{(pageFor(p.name) ?? p.href) ? <a href={pageFor(p.name) ?? p.href} {...glide(pageFor(p.name) ?? p.href)}>{p.name}</a> : p.name}</h3>
+          <h3 translate="no">{(pageFor(p.name) ?? p.href) ? <a href={pageFor(p.name) ?? p.href} {...glide(pageFor(p.name) ?? p.href)}>{p.name}</a> : p.name}</h3>
           <p><b>Problem:</b> {p.problem} <b>Built:</b> {p.built}</p>
           {p.proof && <p><b>Result:</b> {p.proof}</p>}
           <p class="meta">{p.kind} · <span class="status">{p.status}</span></p>

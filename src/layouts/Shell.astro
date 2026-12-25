@@ -29,7 +29,7 @@ const nav = [
 <Site title={title} description={description} type={type} jsonld={jsonld} jump={jump} image={image}>
   <div class="wrap">
     <header class="bar">
-      {current !== 'home' && <a href="/" class="home">Jorge Caridad</a>}
+      {current !== 'home' && <a href="/" class="home" translate="no">Jorge Caridad</a>}
       <nav aria-label="Main">
         {nav.map((n) => <a href={n.href} aria-current={current === n.key ? 'page' : undefined}>{n.label}</a>)}
       </nav>

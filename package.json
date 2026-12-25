@@ -16,7 +16,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/finish.mjs && node scripts/stamp-sizes.mjs && node scripts/verify.mjs",
+    "build": "astro build && node scripts/finish.mjs && node scripts/trim-css.mjs && node scripts/stamp-sizes.mjs && node scripts/verify.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "@tgwf/co2": "^0.19.0",
-    "html-validate": "^11.21.1"
+    "html-validate": "^11.21.1",
+    "purgecss": "^9.1.0"
   }
 }

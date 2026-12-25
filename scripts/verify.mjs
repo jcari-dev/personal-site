@@ -49,7 +49,7 @@ async function resolves(url) {
   return (await exists(base)) && (await stat(base)).isFile() || (await exists(join(base, 'index.html')));
 }
 
-let htmlErrors = 0, broken = 0, cspErrors = 0, pages = 0, links = 0, overBudget = 0, largest = 0;
+let htmlErrors = 0, broken = 0, cspErrors = 0, privacyErrors = 0, pages = 0, links = 0, overBudget = 0, largest = 0;
 for await (const file of htmlFiles(DIST)) {
   pages++;
   const name = relative(DIST, file).split(sep).join('/');
@@ -73,6 +73,12 @@ for await (const file of htmlFiles(DIST)) {
   for (const [marker] of html.matchAll(/__[A-Z][A-Z0-9_]*__/g)) {
     htmlErrors++;
     console.error(`  unstamped     ${name}  ${marker}`);
+  }
+
+  // No email address on any public page: contact is LinkedIn only (Jorge's rule).
+  for (const [found] of html.matchAll(/mailto:|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)) {
+    privacyErrors++;
+    console.error(`  email address ${name}  ${found}`);
   }
 
   // Exactly one policy, ahead of every script, allowing exactly this page's inline scripts.
@@ -120,5 +126,14 @@ if (await exists(join(DIST, 'share'))) {
   }
 }
 
-console.log(`verify: ${pages} pages · ${links} internal links · ${htmlErrors} HTML errors · ${broken} broken links · ${cspErrors} CSP errors · ${overBudget} over budget (fullest page at ${Math.round(largest * 100)}% of its budget, ${images} images checked)`);
-if (htmlErrors || broken || cspErrors || overBudget) process.exit(1);
+// The same email rule for the text files served beside the pages.
+for (const name of ['llms.txt', 'rss.xml', 'robots.txt']) {
+  if (!(await exists(join(DIST, name)))) continue;
+  for (const [found] of (await readFile(join(DIST, name), 'utf8')).matchAll(/mailto:|[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)) {
+    privacyErrors++;
+    console.error(`  email address ${name}  ${found}`);
+  }
+}
+
+console.log(`verify: ${pages} pages · ${links} internal links · ${htmlErrors} HTML errors · ${broken} broken links · ${cspErrors} CSP errors · ${privacyErrors} email addresses · ${overBudget} over budget (fullest page at ${Math.round(largest * 100)}% of its budget, ${images} images checked)`);
+if (htmlErrors || broken || cspErrors || privacyErrors || overBudget) process.exit(1);

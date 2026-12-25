@@ -33,7 +33,7 @@ const person = {
   jump={{ href: '#work-h', label: 'Jump to projects' }}
 >
   <section class="hero" aria-labelledby="name">
-    <h1 id="name">Jorge Caridad</h1>
+    <h1 id="name" translate="no">Jorge Caridad</h1>
     <p class="role">Full-stack software engineer · <b>Python</b>, <b>Django</b>, <b>SQL</b>, <b>JavaScript</b> &amp; <b>TypeScript</b> · Greater&nbsp;Boston, open to remote</p>
     <p class="value">I cut a 23-hour data job to under 2 hours.</p>
     <ul class="proof" role="list" aria-label="Proof points">
@@ -65,7 +65,7 @@ const person = {
     <ul class="items" role="list">
       {projects.map((p) => (
         <li>
-          <h3>{(pageFor(p.name) ?? p.href) ? <a href={pageFor(p.name) ?? p.href} {...glide(pageFor(p.name) ?? p.href)}>{p.name}</a> : p.name}</h3>
+          <h3 translate="no">{(pageFor(p.name) ?? p.href) ? <a href={pageFor(p.name) ?? p.href} {...glide(pageFor(p.name) ?? p.href)}>{p.name}</a> : p.name}</h3>
           <p><b>Problem:</b> {p.problem} <b>Built:</b> {p.built}</p>
           <p class="meta">{p.kind} · {p.status}</p>
           {p.note && <p class="note">{p.note}</p>}

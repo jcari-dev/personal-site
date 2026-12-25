@@ -65,8 +65,10 @@ async function* htmlFiles(dir) {
 }
 const CHARSET = '<meta charset="utf-8">';
 let secured = 0;
+// Code is marked translate="no" here too, so a browser's translate button leaves it alone.
+const CODE = /<(pre|code)(?![^>]*\stranslate=)(?=[\s>])/g;
 for await (const file of htmlFiles(DIST)) {
-  const html = await readFile(file, 'utf8');
+  const html = (await readFile(file, 'utf8')).replace(CODE, '<$1 translate="no"');
   const at = html.indexOf(CHARSET);
   if (at < 0) throw new Error(`no ${CHARSET} in ${file}`);
   const end = at + CHARSET.length;
